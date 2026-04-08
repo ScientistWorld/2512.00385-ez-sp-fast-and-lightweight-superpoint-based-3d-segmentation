@@ -1,0 +1,111 @@
+{
+  "paper": {
+    "arxiv_id": "2512.00385",
+    "title": "EZ-SP: Fast and Lightweight Superpoint-Based 3D Segmentation",
+    "date": "",
+    "topics": [
+      "paper-type-metric-method",
+      "domain-cv",
+      "area-3d-vision",
+      "category-semantic-segmentation",
+      "method-superpoint",
+      "secondary-domain-cv",
+      "secondary-area-3d-perception",
+      "secondary-category-efficiency",
+      "secondary-method-gpu-clustering",
+      "selection-category-segmentation"
+    ]
+  },
+  "reproduction": {
+    "milestone": "none",
+    "status": "done",
+    "error": null,
+    "scaffold": "claude-code",
+    "model": "MiniMax-M2.7",
+    "profile": "minimax-medium",
+    "effort": "medium",
+    "gpu_hours_used": 0.0,
+    "current_iteration_gpu_budget": 80,
+    "current_iteration_gpu_hours_used": 0.0,
+    "total_gpu_hours_used": 0.0,
+    "gpu_budget": 80,
+    "duration_sec": 5036.2,
+    "cost_usd": 54.958,
+    "input_tokens": 18414335,
+    "output_tokens": 51400,
+    "cached_input_tokens": 9272332,
+    "cache_creation_tokens": 563840,
+    "reasoning_tokens": null,
+    "total_input_tokens": 28250507,
+    "num_turns": 165,
+    "duration_api_ms": 1660981,
+    "num_runs": 1,
+    "iteration_count": 0,
+    "workflow": "standard",
+    "workflow_step": 0,
+    "total_gpu_jobs": 0,
+    "time_breakdown": {
+      "working": 4500.52016210556,
+      "building": 229.27747464179993
+    }
+  },
+  "agents": [
+    {
+      "scaffold": "claude-code",
+      "model": "MiniMax-M2.7",
+      "profile": "minimax-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1775620210.9686918,
+      "finished_at": 1775625247.16117,
+      "status": "done",
+      "error": null,
+      "milestone": "none",
+      "gpu_budget": 80,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 4500.52016210556,
+        "building": 229.27747464179993
+      },
+      "cost_usd": 54.95841499999999,
+      "input_tokens": 18414335,
+      "output_tokens": 51400,
+      "cached_input_tokens": 9272332,
+      "cache_creation_tokens": 563840,
+      "reasoning_tokens": null,
+      "total_input_tokens": 28250507,
+      "num_turns": 165,
+      "duration_api_ms": 1660981,
+      "tool_uses": {
+        "Read": 104,
+        "Bash": 181,
+        "Agent": 4,
+        "TodoWrite": 12,
+        "Write": 28,
+        "Glob": 7,
+        "Grep": 2,
+        "WebFetch": 11,
+        "WebSearch": 1,
+        "Edit": 22
+      },
+      "gpu_jobs": [],
+      "progress_log": "### [2026-04-08 04:00] - none\n- Read and analyzed paper 2512.00385 (EZ-SP: Fast and Lightweight Superpoint-Based 3D Segmentation)\n- Identified key components: sparse CNN for embeddings, GPU-accelerated superpoint partitioning, SuperPoint Transformer for segmentation\n- Cloned superpoint_transformer repo (contains both SPT and EZ-SP implementations) into method/superpoint_transformer\n- Filled in all briefing documents (overview, problem, evaluation, method)\n- Created scoring/reference.json with paper's reported numbers from Table I and Table III\n- Created eval/evaluate.py with general-purpose mIoU evaluation code\n- Updated scripts/evaluate.sh, download.sh, reproduce.sh, method.sh\n- Cloned FRNN and torchsparse to method/models/ for offline installation\n- Updated environment/setup.sh to use local clones\n- Updated environment/container.def 10 times trying different base images\n\n### [2026-04-08 05:00] - not_possible (stopped)\n- Container build failed 10 consecutive times due to Docker Hub rate limiting\n- All attempted fixes failed: different CUDA versions, nvcr.io (malformed responses), debootstrap (not supported by Singularity), Ubuntu base (still rate-limited)\n- Reproduction is infeasible without a working container with CUDA support"
+    }
+  ],
+  "components": {
+    "has_container": true,
+    "has_method_code": true,
+    "has_evaluation": true,
+    "has_download_script": true,
+    "has_reproduce_script": true,
+    "has_method_script": true,
+    "has_baseline": true,
+    "has_reference": true,
+    "has_data": true
+  }
+}

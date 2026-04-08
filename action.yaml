@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: none
-notes: "Retry 7: Using debootstrap (no Docker registry) - builds Ubuntu 22.04 from scratch with CUDA 12.4 runtime from NVIDIA apt repo."
+notes: "Cannot build container after 10 attempts. Docker Hub rate limit persistent, nvcr.io returns malformed responses, debootstrap not supported by Singularity. Environment setup is genuinely infeasible - without a working container with CUDA, the PyTorch-based EZ-SP method cannot run. See MILESTONES.md Stop Justification."
