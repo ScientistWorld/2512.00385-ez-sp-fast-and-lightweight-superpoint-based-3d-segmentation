@@ -13,8 +13,7 @@
 
 # GPU / CUDA base
 Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.4.0-runtime-ubuntu22.04
-# Using NVIDIA NGC registry (nvcr.io) to avoid Docker Hub rate limits
+From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
