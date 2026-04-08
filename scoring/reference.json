@@ -1,79 +1,137 @@
 {
   "experiments": {
-    "s3dis_semantic_segmentation": {
-      "description": "S3DIS semantic segmentation — main result (Table I, Table III)",
-      "weight": 0.5,
+    "s3dis_segmentation": {
+      "description": "S3DIS semantic segmentation — main result (Table I: 6-fold cross-validation). Primary task. Covers all 11 methods from the paper.",
+      "weight": 0.40,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.3}
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.25, "constraint": 0.39},
+        "throughput_Mpts": {"higher_is_better": true, "coefficient": 0.20}
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "6-fold",
+        "num_classes": 13
       },
       "results": {
-        "pointnetpp":   {"type": "baseline", "mIoU": 56.7, "param_count_M": 3.0},
-        "kpconv":       {"type": "baseline", "mIoU": 70.6, "param_count_M": 14.1},
-        "minkownet":    {"type": "baseline", "mIoU": 69.1, "param_count_M": 37.9},
-        "pointnext":    {"type": "baseline", "mIoU": 74.9, "param_count_M": 66.0},
-        "strattrans":   {"type": "baseline", "mIoU": 74.9, "param_count_M": 8.0},
-        "ptv3":         {"type": "baseline", "mIoU": 77.7, "param_count_M": 46.2},
-        "spt":          {"type": "baseline", "mIoU": 76.0, "param_count_M": 0.21},
-        "ezsp":         {"type": "proposed",  "mIoU": 76.1, "param_count_M": 0.39}
+        "pointnetpp":    {"type": "baseline", "mIoU": 56.7, "param_count_M": 3.00,  "throughput_Mpts": null},
+        "kpconv":        {"type": "baseline", "mIoU": 70.6, "param_count_M": 14.10, "throughput_Mpts": null},
+        "minkownet":     {"type": "baseline", "mIoU": 69.1, "param_count_M": 37.90, "throughput_Mpts": 887.0},
+        "pointnext":     {"type": "baseline", "mIoU": 74.9, "param_count_M": 66.00, "throughput_Mpts": null},
+        "strattrans":    {"type": "baseline", "mIoU": 74.9, "param_count_M": 8.00,  "throughput_Mpts": null},
+        "ptv3":          {"type": "baseline", "mIoU": 77.7, "param_count_M": 46.20, "throughput_Mpts": null},
+        "spg":           {"type": "baseline", "mIoU": 62.1, "param_count_M": 0.28,  "throughput_Mpts": null},
+        "ssp":           {"type": "baseline", "mIoU": 68.4, "param_count_M": 0.29,  "throughput_Mpts": null},
+        "spnet":         {"type": "baseline", "mIoU": 68.7, "param_count_M": 0.33,  "throughput_Mpts": null},
+        "spt":           {"type": "baseline", "mIoU": 76.0, "param_count_M": 0.21,  "throughput_Mpts": 808.0},
+        "ezsp":          {"type": "proposed", "mIoU": 76.1, "param_count_M": 0.39,  "throughput_Mpts": 153.0}
       }
     },
     "s3dis_area5": {
-      "description": "S3DIS Area 5 hold-out segmentation (Table I)",
+      "description": "S3DIS Area 5 hold-out evaluation (Table I). Strict held-out test set for S3DIS, directly comparable to ablations.",
       "weight": 0.15,
-      "primary_metric": "mIoU",
-      "metrics": {
-        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "spt":  {"type": "baseline", "mIoU": 68.9},
-        "ezsp": {"type": "proposed",  "mIoU": 69.6}
-      }
-    },
-    "kitti360_semantic_segmentation": {
-      "description": "KITTI-360 validation semantic segmentation (Table I)",
-      "weight": 0.15,
-      "primary_metric": "mIoU",
-      "metrics": {
-        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "kpconv":  {"type": "baseline", "mIoU": 67.1},
-        "minkownet": {"type": "baseline", "mIoU": 65.4},
-        "spt":     {"type": "baseline", "mIoU": 63.5},
-        "ezsp":    {"type": "proposed",  "mIoU": 62.0}
-      }
-    },
-    "dales_semantic_segmentation": {
-      "description": "DALES aerial LiDAR semantic segmentation (Table I)",
-      "weight": 0.15,
-      "primary_metric": "mIoU",
-      "metrics": {
-        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "pointnetpp": {"type": "baseline", "mIoU": 68.3},
-        "kpconv":     {"type": "baseline", "mIoU": 81.1},
-        "strattrans": {"type": "baseline", "mIoU": 74.3},
-        "spg":        {"type": "baseline", "mIoU": 60.6},
-        "spt":        {"type": "baseline", "mIoU": 79.6},
-        "ezsp":       {"type": "proposed",  "mIoU": 79.4}
-      }
-    },
-    "partition_ablation": {
-      "description": "Ablation study on S3DIS Area 5 (Table III)",
-      "weight": 0.05,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0},
-        "throughput_Mpts": {"higher_is_better": true, "coefficient": 0.3}
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.25, "constraint": 0.39}
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "area5",
+        "num_classes": 13
       },
       "results": {
-        "ezsp":             {"type": "proposed",  "mIoU": 69.6, "throughput_Mpts": 1.7},
-        "ezsp_2level":      {"type": "proposed",  "mIoU": 67.2, "throughput_Mpts": 1.7},
-        "ezsp_pcp":         {"type": "proposed",  "mIoU": 67.8, "throughput_Mpts": 0.3}
+        "pointnetpp":    {"type": "baseline", "mIoU": 52.0, "param_count_M": 3.00},
+        "kpconv":        {"type": "baseline", "mIoU": 67.1, "param_count_M": 14.10},
+        "minkownet":     {"type": "baseline", "mIoU": 65.4, "param_count_M": 37.90},
+        "pointnext":     {"type": "baseline", "mIoU": 71.1, "param_count_M": 66.00},
+        "strattrans":    {"type": "baseline", "mIoU": 72.0, "param_count_M": 8.00},
+        "ptv3":          {"type": "baseline", "mIoU": 73.4, "param_count_M": 46.20},
+        "spg":           {"type": "baseline", "mIoU": 58.0, "param_count_M": 0.28},
+        "spt":           {"type": "baseline", "mIoU": 68.9, "param_count_M": 0.21},
+        "ezsp":          {"type": "proposed", "mIoU": 69.6, "param_count_M": 0.39}
+      }
+    },
+    "kitti360_segmentation": {
+      "description": "KITTI-360 validation set (Table I). Outdoor street-level LiDAR scan semantic segmentation.",
+      "weight": 0.15,
+      "primary_metric": "mIoU",
+      "metrics": {
+        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "dataset": {
+        "name": "KITTI-360",
+        "split": "val",
+        "num_classes": 15
+      },
+      "results": {
+        "minkownet": {"type": "baseline", "mIoU": 58.3},
+        "spt":       {"type": "baseline", "mIoU": 63.5},
+        "ezsp":      {"type": "proposed",  "mIoU": 62.0}
+      }
+    },
+    "dales_segmentation": {
+      "description": "DALES aerial LiDAR test set (Table I). Large-scale aerial point cloud semantic segmentation.",
+      "weight": 0.15,
+      "primary_metric": "mIoU",
+      "metrics": {
+        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "dataset": {
+        "name": "DALES",
+        "split": "test",
+        "num_classes": 8
+      },
+      "results": {
+        "pointnetpp":  {"type": "baseline", "mIoU": 68.3},
+        "kpconv":      {"type": "baseline", "mIoU": 81.1},
+        "strattrans":  {"type": "baseline", "mIoU": 74.3},
+        "spg":         {"type": "baseline", "mIoU": 60.6},
+        "spt":         {"type": "baseline", "mIoU": 79.6},
+        "ezsp":        {"type": "proposed",  "mIoU": 79.4}
+      }
+    },
+    "ablation_hierarchy": {
+      "description": "Ablation: 3-level vs 2-level hierarchical partition on S3DIS Area 5 (Table III). Tests contribution of multi-scale superpoint hierarchy.",
+      "weight": 0.075,
+      "primary_metric": "mIoU",
+      "metrics": {
+        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "area5",
+        "num_classes": 13
+      },
+      "results": {
+        "ezsp_3level": {"type": "proposed",  "mIoU": 69.6, "note": "EZ-SP full (3 hierarchical levels)"},
+        "ezsp_2level": {"type": "proposed", "mIoU": 67.2, "note": "Ablation B: 2 hierarchical levels"}
+      }
+    },
+    "ablation_partition": {
+      "description": "Ablation: GPU superpoint partition vs PCP on S3DIS Area 5 (Table III). Tests contribution of the GPU-accelerated superpoint partition method.",
+      "weight": 0.075,
+      "primary_metric": "mIoU",
+      "metrics": {
+        "mIoU": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "area5",
+        "num_classes": 13
+      },
+      "results": {
+        "ezsp_gpu": {"type": "proposed",  "mIoU": 69.6, "note": "EZ-SP full (GPU partition)"},
+        "ezsp_pcp": {"type": "proposed", "mIoU": 67.8, "note": "Ablation D: PCP partition"}
       }
     }
+  },
+  "_metadata": {
+    "paper": "EZ-SP: Fast and Lightweight Superpoint-Based 3D Segmentation",
+    "arxiv": "2512.00385",
+    "proposed_method": "ezsp",
+    "param_constraint_M": 0.39,
+    "inference_time_S3DIS_6fold_s": 153
   }
 }

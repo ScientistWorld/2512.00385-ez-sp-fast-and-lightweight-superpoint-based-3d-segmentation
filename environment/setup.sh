@@ -33,7 +33,8 @@ uv pip install --system \
 # PyTorch Geometric ecosystem
 uv pip install --system \
     torchmetrics==0.11.4 \
-    -f https://data.pyg.org/whl/torch-2.2.0+cu121.html
+    torch_scatter torch_cluster torch_sparse -f https://data.pyg.org/whl/torch-2.2.0+cu121.html \
+    torch_geometric==2.3.0
 
 # Training framework
 uv pip install --system \
@@ -59,24 +60,26 @@ uv pip install --system \
     gdown \
     torch-ransac3d
 
-# Install FRNN
-cd /tmp
-if [ ! -d "FRNN" ]; then
-    git clone --recursive https://github.com/lxxue/FRNN.git FRNN
-    cd FRNN/external/prefix_sum && pip install .
-    cd ../.. && pip install .
+# Install FRNN (pre-cloned locally to avoid compute-node git access)
+if [ -d "/home/user/method/models/FRNN" ]; then
+    cd /home/user/method/models/FRNN/external/prefix_sum && pip install .
+    cd /home/user/method/models/FRNN && pip install .
+else
+    echo "ERROR: FRNN not found at /home/user/method/models/FRNN"
+    exit 1
 fi
 
 # Install torch-graph-components (EZ-SP's GPU partitioning library)
 uv pip install --system torch-graph-components
 
-# Install TorchSparse (optional - needed for sparse CNN in partition model)
-cd /tmp
+# Install TorchSparse (optional - pre-cloned locally to avoid compute-node git access)
 if ! python3 -c "import torchsparse" 2>/dev/null; then
-    if [ ! -d "torchsparse" ]; then
-        git clone https://github.com/mit-han-lab/torchsparse.git torchsparse
+    if [ -d "/home/user/method/models/torchsparse" ]; then
+        cd /home/user/method/models/torchsparse
+        pip install backports.cached-property rootpath
+        pip install .
+    else
+        echo "ERROR: torchsparse not found at /home/user/method/models/torchsparse"
+        exit 1
     fi
-    cd torchsparse
-    pip install backports.cached-property rootpath
-    pip install .
 fi

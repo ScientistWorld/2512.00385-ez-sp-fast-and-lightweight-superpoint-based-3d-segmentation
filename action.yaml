@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Test GPU environment and verify PyTorch/TorchSparse installation on compute node."
+notes: "Test GPU environment with devel CUDA image. Verify PyTorch, optional packages (torch_geometric, torchsparse, FRNN), and check S3DIS data availability."

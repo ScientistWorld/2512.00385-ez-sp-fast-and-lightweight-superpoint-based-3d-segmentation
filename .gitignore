@@ -25,6 +25,7 @@ tmp/
 .venv/
 .local/
 shared/
+method/models/
 
 # Credentials — never commit
 .git-credentials
