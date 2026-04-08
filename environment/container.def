@@ -8,10 +8,9 @@
 # Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
 # Only OS-level packages (apt-get) belong in %post.
 
-# GPU / CUDA base — build from scratch using debootstrap
-Bootstrap: debootstrap
-OSVersion: jammy
-Mirror: http://archive.ubuntu.com/ubuntu/
+# GPU / CUDA base
+Bootstrap: docker
+From: nvidia/cuda:12.4.0-runtime-ubuntu22.04
 
 %post
     # Install Python 3 and basic tools
