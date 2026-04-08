@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Test GPU environment with devel CUDA image. Verify PyTorch, optional packages (torch_geometric, torchsparse, FRNN), and check S3DIS data availability."
+notes: "Retry 7: Using debootstrap (no Docker registry) - builds Ubuntu 22.04 from scratch with CUDA 12.4 runtime from NVIDIA apt repo."
