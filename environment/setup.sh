@@ -13,7 +13,7 @@
 
 set -e
 
-# PyTorch with CUDA 12.1 support
+# PyTorch with CUDA 12.1 support (works on CUDA 12.4 runtime)
 uv pip install --system torch==2.2.0 torchvision --index-url https://download.pytorch.org/whl/cu121
 
 # Core scientific Python stack
