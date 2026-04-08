@@ -13,7 +13,7 @@
 
 # GPU / CUDA base
 Bootstrap: docker
-From: nvidia/cuda:12.1.0-devel-ubuntu22.04
+From: nvcr.io/nvidia/cuda:12.1.0-devel-ubuntu22.04
 # Use 'runtime' (~1 GB) unless you need to compile CUDA code,
 # in which case use 'devel' (~4 GB).
 
