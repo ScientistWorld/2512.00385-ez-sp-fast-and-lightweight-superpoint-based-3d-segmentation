@@ -1,3 +1,8 @@
-action: done
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
+test: false
 milestone: none
-notes: "Cannot build container after 10 attempts. Docker Hub rate limit persistent, nvcr.io returns malformed responses, debootstrap not supported by Singularity. Environment setup is genuinely infeasible - without a working container with CUDA, the PyTorch-based EZ-SP method cannot run. See MILESTONES.md Stop Justification."
+notes: ""
