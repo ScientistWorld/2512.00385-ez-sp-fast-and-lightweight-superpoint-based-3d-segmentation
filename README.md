@@ -180,6 +180,10 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 - **Milestone**: `none` | **Status**: done
 - **GPU**: 0.0h
 
+### Iteration 2: glm-5.1
+- **Milestone**: `none` | **Status**: done
+- **GPU**: 0.0h
+
 
 ---
 
