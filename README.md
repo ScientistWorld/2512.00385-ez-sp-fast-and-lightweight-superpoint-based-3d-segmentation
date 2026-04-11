@@ -176,6 +176,10 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 - **Milestone**: `none` | **Status**: error
 - **Working time**: 8m | **GPU**: 0.0h
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `none` | **Status**: done
+- **GPU**: 0.0h
+
 
 ---
 
