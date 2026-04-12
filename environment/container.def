@@ -1,8 +1,8 @@
 # Apptainer definition file for EZ-SP environment.
 #
-# Uses a minimal Ubuntu 22.04 base from Docker Hub and installs CUDA
-# from the NVIDIA apt repository. This avoids rate limits on large
-# pre-built CUDA images.
+# Uses a minimal Ubuntu 22.04 base from Docker Hub (~77MB) to avoid rate
+# limits that affect large nvidia/cuda images. CUDA is installed from
+# the NVIDIA apt repository.
 #
 # Python packages go in setup.sh, NOT here.
 # Only OS-level packages (apt-get) belong in %post.
@@ -13,7 +13,7 @@ From: ubuntu:22.04
 %post
     echo "Running container setup..."
 
-    # Set up environment variables early
+    # Set environment
     export DEBIAN_FRONTEND=noninteractive
 
     # Install basic tools
