@@ -1,6 +1,5 @@
 #!/bin/bash
-# Environment and GPU test
-# Run inside the container on compute node
+# Environment test — verify container builds and packages work
 set -e
 cd /home/user
 
@@ -17,30 +16,27 @@ if torch.cuda.is_available():
     print('CUDA capability:', torch.cuda.get_device_capability(0))
 " 2>&1
 echo ""
-echo "===== PACKAGES ====="
-python3 -m pip list 2>/dev/null | grep -iE "torch|numpy|lightning|hydra|ply|omegaconf|matplotlib|scipy" | head -30
+echo "===== CORE PACKAGES ====="
+python3 -m pip list 2>/dev/null | grep -iE "torch|numpy|lightning|hydra|ply|omegaconf|matplotlib|scipy" | head -20
 echo ""
-echo "===== OPTIONAL PACKAGES ====="
+echo "===== GPU PACKAGES ====="
 python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)" 2>/dev/null || echo "torch_geometric: NOT INSTALLED"
 python3 -c "import torchsparse; print('torchsparse: AVAILABLE')" 2>/dev/null || echo "torchsparse: NOT INSTALLED"
 python3 -c "import torch_graph_components; print('torch_graph_components: AVAILABLE')" 2>/dev/null || echo "torch_graph_components: NOT INSTALLED"
 python3 -c "import frnn; print('FRNN: AVAILABLE')" 2>/dev/null || echo "FRNN: NOT INSTALLED"
-echo ""
-echo "===== DISK SPACE ====="
-df -h / /tmp /home/user 2>/dev/null || echo "df failed"
-echo ""
-echo "===== SUPERPOINTTRANSFORMER REPO ====="
-ls /home/user/method/superpoint_transformer/ 2>/dev/null || echo "NOT FOUND"
+python3 -c "import pycut_pursuit; print('pycut_pursuit: AVAILABLE')" 2>/dev/null || echo "pycut_pursuit: NOT INSTALLED"
+python3 -c "import pygrid_graph; print('pygrid_graph: AVAILABLE')" 2>/dev/null || echo "pygrid_graph: NOT INSTALLED"
 echo ""
 echo "===== S3DIS CHECK ====="
-if [ -d "/home/user/shared/datasets/Stanford3dDataset_v1.2" ]; then
-    echo "S3DIS found in shared/datasets"
-elif [ -d "/home/user/data/Stanford3dDataset_v1.2" ]; then
-    echo "S3DIS found in workspace data"
+if [ -d "/home/user/data/s3dis/raw/Area_1" ]; then
+    echo "S3DIS found: $(ls /home/user/data/s3dis/raw/ | wc -l) areas"
+elif [ -f "/home/user/data/s3dis/Stanford3dDataset_v1.2.zip" ]; then
+    echo "S3DIS zip found: $(du -sh /home/user/data/s3dis/Stanford3dDataset_v1.2.zip)"
 else
-    echo "S3DIS not found - need to download"
+    echo "S3DIS not found"
 fi
 echo ""
-echo "===== LOCAL MODELS ====="
-ls /home/user/method/models/ 2>/dev/null || echo "No local models"
+echo "===== SUPERPOINTTRANSFORMER REPO ====="
+ls /home/user/method/superpoint_transformer/src/ 2>/dev/null | head -10 || echo "SPT src not found"
+echo ""
 echo "Test complete!"

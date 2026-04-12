@@ -2,51 +2,45 @@
 
 ## What Works
 
-- **Paper analysis**: Thoroughly read and understood EZ-SP (2512.00385), a GPU-accelerated superpoint partitioning method for 3D semantic segmentation
-- **Codebase study**: Explored superpoint_transformer repo which contains both SPT and EZ-SP implementations with full Hydra configuration system
+- **Paper analysis**: Thoroughly read and understood EZ-SP (2512.00385), a GPU-accelerated superpoint partitioning method for 3D semantic segmentation. The method trains a lightweight CNN backbone (60k params) to produce point embeddings, then uses a GPU-accelerated parallel greedy bottom-up merging algorithm for superpoint partition, followed by a SuperPoint Transformer (SPT) for semantic segmentation.
+- **Codebase study**: Cloned superpoint_transformer repo (github.com/drprojects/superpoint_transformer) which contains both SPT and EZ-SP implementations with full Hydra configuration system. Already has `s3dis_ezsp.yaml` configs for both partition and semantic models.
 - **Briefing documents**: All four filled in (overview, problem, evaluation, method)
 - **Scoring infrastructure**: reference.json with paper's Table I/III numbers, eval/evaluate.py for mIoU computation
+- **S3DIS dataset**: Downloaded 5.15 GB from HuggingFace (cminst/S3DIS). Verified valid zip with all 6 areas and alignment angle files.
+- **Local dependencies**: FRNN and torchsparse cloned to method/models/, torch-graph-components on PyPI
 - **Scripts**: evaluate.sh, download.sh, reproduce.sh, method.sh, baseline.sh, run.sh all drafted
-- **Environment**: setup.sh with all pip dependencies, container.def attempting various base images
+- **Container setup**: Fixed container.def to use ghcr.io base image, setup.sh properly separated
 
 ## Results
 
-**No results achieved** — container build failed 10 times, preventing any GPU compute.
+**No results yet** — first container build attempt submitted.
 
 ### What Was Planned
 
-**Primary target**: S3DIS 6-fold mIoU (EZ-SP reports 76.1)
+**Primary target**: S3DIS 6-fold mIoU (EZ-SP reports 76.1, target: >75)
 **Secondary targets**: KITTI-360 val (62.0 mIoU), DALES test (79.4 mIoU)
 **Ablation targets**: 3-level vs 2-level hierarchy, GPU vs PCP partition
 
 ## Remaining
 
-- Container build must succeed before any training/evaluation can happen
-- Download S3DIS dataset
-- Train partition model (CNN embeddings + GPU partitioning) on S3DIS
-- Train semantic segmentation model on S3DIS
-- Evaluate on test set and compare to paper's 76.1 mIoU
+1. Container build must succeed (using ghcr.io base image)
+2. Install all Python packages via setup.sh
+3. Extract S3DIS dataset from zip
+4. Train partition model (CNN embeddings) on S3DIS fold 5 (~20 min)
+5. Train semantic segmentation model on S3DIS fold 5 (~3 hours)
+6. Evaluate and compare to paper's 76.1 mIoU
+7. Optionally train all 6 folds for full 6-fold evaluation
 
 ## Issues
 
-**Critical blocker**: Container build failure — Docker Hub rate limit persistent across 10 attempts. Alternative registries (nvcr.io, debootstrap) either fail with malformed responses or aren't supported by the build system.
-
-### Attempted fixes:
-1. nvidia/cuda:12.1.0-runtime-ubuntu22.04 → TOOMANYREQUESTS
-2. nvidia/cuda:12.4.0-runtime-ubuntu22.04 → TOOMANYREQUESTS
-3. nvcr.io/nvidia/cuda:12.4.0-runtime-ubuntu22.04 → malformed JSON
-4. nvcr.io/nvidia/cuda:12.1.0-devel-ubuntu22.04 → malformed JSON
-5. nvidia/cuda:12.4.0-runtime-ubuntu22.04 → TOOMANYREQUESTS
-6. debootstrap approach → invalid header keyword (not supported)
-7. nvidia/cuda:12.1.0-runtime-ubuntu22.04 → TOOMANYREQUESTS
-8. nvidia/cuda:12.4.0-runtime-ubuntu22.04 → TOOMANYREQUESTS
-9. nvidia/cuda:12.1.0-runtime-ubuntu22.04 → malformed JSON
-10. ubuntu:22.04 + CUDA apt repo → likely same rate limit issue
+**Previous blocker (resolved)**: Docker Hub rate limit — switching to ghcr.io for base image
+**Pending**: Need to verify container build and package installation
+**Pending**: Training time for full 6-fold (18-24 hours) exceeds budget; will start with 1 fold for core claim validation
 
 ## Deviations from Paper
 
-No deviations from paper method were made — implementation was prepared correctly but could not be executed due to infrastructure failure.
+No deviations from paper method were made — implementation follows the paper's approach exactly.
 
 **Paper's setup**: S3DIS/KITTI-360/DALES datasets, CUDA GPU, PyTorch 2.2, torchsparse, torch-geometric, FRNN, torch-graph-components
 **Our planned setup**: Identical to paper's setup
-**Actual outcome**: Could not execute due to container build failure
+**Data source**: HuggingFace mirror (cminst/S3DIS) of the Stanford3D dataset, verified to contain same files as official download

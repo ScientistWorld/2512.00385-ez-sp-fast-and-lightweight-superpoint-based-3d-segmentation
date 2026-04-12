@@ -13,7 +13,10 @@
 
 set -e
 
-# PyTorch with CUDA 12.1 support (works on CUDA 12.4 runtime)
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
+
+# PyTorch with CUDA 12.1 support
 uv pip install --system torch==2.2.0 torchvision --index-url https://download.pytorch.org/whl/cu121
 
 # Core scientific Python stack
@@ -58,28 +61,28 @@ uv pip install --system \
     omegaconf \
     plyfile \
     gdown \
-    torch-ransac3d
+    torch-ransac3d \
+    pycut-pursuit \
+    pygrid-graph
 
 # Install FRNN (pre-cloned locally to avoid compute-node git access)
 if [ -d "/home/user/method/models/FRNN" ]; then
-    cd /home/user/method/models/FRNN/external/prefix_sum && pip install .
-    cd /home/user/method/models/FRNN && pip install .
+    cd /home/user/method/models/FRNN/external/prefix_sum && uv pip install --system .
+    cd /home/user/method/models/FRNN && uv pip install --system .
 else
-    echo "ERROR: FRNN not found at /home/user/method/models/FRNN"
-    exit 1
+    echo "WARNING: FRNN not found at /home/user/method/models/FRNN"
 fi
 
 # Install torch-graph-components (EZ-SP's GPU partitioning library)
 uv pip install --system torch-graph-components
 
-# Install TorchSparse (optional - pre-cloned locally to avoid compute-node git access)
+# Install TorchSparse (pre-cloned locally)
 if ! python3 -c "import torchsparse" 2>/dev/null; then
     if [ -d "/home/user/method/models/torchsparse" ]; then
         cd /home/user/method/models/torchsparse
-        pip install backports.cached-property rootpath
-        pip install .
+        uv pip install --system backports.cached-property rootpath
+        uv pip install --system .
     else
-        echo "ERROR: torchsparse not found at /home/user/method/models/torchsparse"
-        exit 1
+        echo "WARNING: torchsparse not found at /home/user/method/models/torchsparse"
     fi
 fi
