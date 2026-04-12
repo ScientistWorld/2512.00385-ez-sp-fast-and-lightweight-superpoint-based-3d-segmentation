@@ -4,14 +4,14 @@
 
 ## Progress Log
 
-### [2026-04-12 18:36] - none
-- Read the paper thoroughly — EZ-SP: GPU-accelerated superpoint partitioning for 3D semantic segmentation
-- Key claim: S3DIS 6-fold mIoU of 76.1 with 400k parameters, 72x faster than SOTA
-- Previous agent tried 10 container builds, all failed due to Docker Hub rate limiting
-- Fixed container.def to use ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 (GHCR instead of Docker Hub)
-- Fixed setup.sh separation (was incorrectly merged into container.def)
-- Downloaded S3DIS dataset (5.15 GB) from HuggingFace mirror (cminst/S3DIS)
-- Verified zip is valid with all 6 areas and alignment files
-- Set up symlink: /home/user/method/superpoint_transformer/data/s3dis -> /home/user/data/s3dis
-- Local dependencies: FRNN and torchsparse cloned, torch-graph-components on PyPI
-- Submitting first test build to verify container works
+### [2026-04-12 18:50] - none
+- Previous agent: 10 container build attempts failed due to Docker Hub rate limits on nvidia/cuda images
+- Fixed container.def: use ubuntu:22.04 base (77MB, unlikely to rate-limit) + install CUDA from NVIDIA apt repo
+- Added sparsehash from source (needed for torchsparse compilation)
+- Added build-essential, cmake, ninja-build for compilation
+- Fixed setup.sh: proper separation from container.def, CUDA_HOME, uv pip
+- Fixed reference.json: removed null/note fields (passed validation)
+- Downloaded S3DIS: 5.15 GB from HuggingFace (cminst/S3DIS), verified valid with all 6 areas
+- Set up data symlink: /home/user/method/superpoint_transformer/data/s3dis -> /home/user/data/s3dis
+- Local deps ready: FRNN and torchsparse cloned, torch-graph-components on PyPI
+- Submitting first test build (ubuntu:22.04 + CUDA + packages)
