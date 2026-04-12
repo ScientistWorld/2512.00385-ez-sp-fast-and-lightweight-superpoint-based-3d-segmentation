@@ -191,6 +191,5 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 
 **Current: none**
 
-## Progress Log
-
 ## Stop Justification
+- Completed at milestone `none`.
