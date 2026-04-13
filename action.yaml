@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: none
-notes: "Test container build: ubuntu:22.04 base + NVIDIA CUDA 12.1 apt + sparsehash + all pip packages. Previous 10 attempts failed due to rate limits on large nvidia/cuda images. Using minimal ubuntu:22.04 (77MB) to avoid rate limits."
+notes: "Container built successfully (ubuntu:22.04 + CUDA 12.1 apt + sparsehash, 3GB). S3DIS extracted with all 6 areas. Package installation and training pending."
