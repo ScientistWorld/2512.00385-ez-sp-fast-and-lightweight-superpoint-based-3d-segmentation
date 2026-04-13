@@ -1,3 +1,0 @@
-[submodule "method/superpoint_transformer"]
-	path = method/superpoint_transformer
-	url = https://github.com/drprojects/superpoint_transformer.git
