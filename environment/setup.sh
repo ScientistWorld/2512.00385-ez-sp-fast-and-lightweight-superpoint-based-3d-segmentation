@@ -15,6 +15,8 @@ set -e
 
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
+export CUDA_HOME=/usr/local/cuda
+export PATH=/usr/local/cuda/bin:$PATH
 
 # PyTorch with CUDA 12.1 support
 uv pip install --system torch==2.2.0 torchvision --index-url https://download.pytorch.org/whl/cu121
@@ -76,11 +78,13 @@ fi
 # Install torch-graph-components (EZ-SP's GPU partitioning library)
 uv pip install --system torch-graph-components
 
-# Install TorchSparse (pre-cloned locally)
+# Install TorchSparse (pre-cloned locally, needs CUDA for compilation)
 if ! python3 -c "import torchsparse" 2>/dev/null; then
     if [ -d "/home/user/method/models/torchsparse" ]; then
         cd /home/user/method/models/torchsparse
-        uv pip install --system backports.cached-property rootpath
+        uv pip install --system backports.cached-property rootpath ninja
+        # Build torchsparse with CUDA
+        FORCE_CUDA=1 python3 setup.py build_ext --inplace 2>&1 | tail -5 || true
         uv pip install --system .
     else
         echo "WARNING: torchsparse not found at /home/user/method/models/torchsparse"

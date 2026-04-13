@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Test container build using ubuntu:22.04 + NVIDIA CUDA apt repo. Previous 10 attempts used nvidia/cuda images which hit Docker Hub rate limits. This attempt uses a small ubuntu base image and installs CUDA from the NVIDIA apt repository, which should not be rate-limited."
+notes: "Test container build: ubuntu:22.04 base + NVIDIA CUDA 12.1 apt + sparsehash + all pip packages. Previous 10 attempts failed due to rate limits on large nvidia/cuda images. Using minimal ubuntu:22.04 (77MB) to avoid rate limits."
