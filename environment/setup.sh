@@ -1,92 +1,73 @@
 #!/bin/bash
-# Install Python packages into the container overlay.
-#
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
-#
-# Put ALL pip installs here, NOT in container.def.
-# Only use container.def for the base Docker image and apt-get packages.
-#
-# IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
-# Use: uv pip install --system <packages>
+# Setup: fix numpy, build FRNN + torchsparse from source, install pygrid_graph.
+# Source trees are copied into SIF via %files (not cloned at build time).
 
 set -e
 
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
+export UV_NO_PROGRESS=1
 export CUDA_HOME=/usr/local/cuda
 export PATH=/usr/local/cuda/bin:$PATH
+export MAX_JOBS=4
 
-# PyTorch with CUDA 12.1 support
-uv pip install --system torch==2.2.0 torchvision --index-url https://download.pytorch.org/whl/cu121
+echo "[setup] Starting at $(date)"
 
-# Core scientific Python stack
-uv pip install --system \
-    numpy \
-    scipy \
-    scikit-learn \
-    matplotlib \
-    h5py \
-    plyfile \
-    colorhash \
-    seaborn \
-    numba \
-    pyyaml \
-    "rich<=14.0"
+# === FIX NUMPY (torch 2.2.0 needs numpy 1.x, overlay has 2.2.6) ===
+echo "[setup] Fixing numpy..."
+uv pip install --system --no-cache "numpy<2" 2>&1 | tail -3
 
-# PyTorch Geometric ecosystem
-uv pip install --system \
-    torchmetrics==0.11.4 \
-    torch_scatter torch_cluster torch_sparse -f https://data.pyg.org/whl/torch-2.2.0+cu121.html \
-    torch_geometric==2.3.0
-
-# Training framework
-uv pip install --system \
-    pytorch-lightning==2.2.0 \
-    pyrootutils \
-    hydra-core \
-    hydra-colorlog \
-    hydra-submitit-launcher
-
-# Point cloud utilities
-uv pip install --system \
-    open3d \
-    pgeof
-
-# Visualization
-uv pip install --system plotly==5.9.0
-
-# Other dependencies
-uv pip install --system \
-    wandb \
-    omegaconf \
-    plyfile \
-    gdown \
-    torch-ransac3d \
-    pycut-pursuit \
-    pygrid-graph
-
-# Install FRNN (pre-cloned locally to avoid compute-node git access)
-if [ -d "/home/user/method/models/FRNN" ]; then
-    cd /home/user/method/models/FRNN/external/prefix_sum && uv pip install --system .
-    cd /home/user/method/models/FRNN && uv pip install --system .
+# === Build FRNN ===
+echo "[setup] Building FRNN..."
+if python3 -c "import frnn; print('FRNN OK')" 2>/dev/null; then
+    echo "[setup] FRNN already installed"
 else
-    echo "WARNING: FRNN not found at /home/user/method/models/FRNN"
+    # Install build deps
+    uv pip install --system --no-cache backports.cached-property rootpath ninja 2>&1 | tail -2
+
+    # Build prefix_sum first
+    cd /home/user/method/models/FRNN/external/prefix_sum
+    uv pip install --system --no-cache . 2>&1 | tail -3
+    cd /home/user
+
+    # Build FRNN with CUDA
+    cd /home/user/method/models/FRNN
+    FORCE_CUDA=1 uv pip install --system --no-cache . 2>&1 | tail -5
+    cd /home/user
+    echo "[setup] FRNN built"
 fi
 
-# Install torch-graph-components (EZ-SP's GPU partitioning library)
-uv pip install --system torch-graph-components
+# === Build torchsparse ===
+echo "[setup] Building torchsparse..."
+if python3 -c "import torchsparse; print('torchsparse OK')" 2>/dev/null; then
+    echo "[setup] torchsparse already installed"
+else
+    # Install sparsehash headers (needed for torchsparse)
+    apt-get update -qq && apt-get install -y --no-install-recommends libsparsehash-dev && rm -rf /var/lib/apt/lists/* 2>/dev/null || true
 
-# Install TorchSparse (pre-cloned locally, needs CUDA for compilation)
-if ! python3 -c "import torchsparse" 2>/dev/null; then
-    if [ -d "/home/user/method/models/torchsparse" ]; then
-        cd /home/user/method/models/torchsparse
-        uv pip install --system backports.cached-property rootpath ninja
-        # Build torchsparse with CUDA
-        FORCE_CUDA=1 python3 setup.py build_ext --inplace 2>&1 | tail -5 || true
-        uv pip install --system .
-    else
-        echo "WARNING: torchsparse not found at /home/user/method/models/torchsparse"
-    fi
+    # Build torchsparse
+    cd /home/user/method/models/torchsparse
+    FORCE_CUDA=1 MAX_JOBS=4 uv pip install --system --no-cache . 2>&1 | tail -5
+    cd /home/user
+    echo "[setup] torchsparse built"
 fi
+
+# === Fix pygrid_graph ===
+echo "[setup] Installing pygrid_graph..."
+if python3 -c "import pygrid_graph; print('pygrid_graph OK')" 2>/dev/null; then
+    echo "[setup] pygrid_graph already installed"
+else
+    uv pip install --system --no-cache pygrid-graph 2>&1 | tail -2
+fi
+
+echo "[setup] Done at $(date)"
+
+# Summary
+echo ""
+echo "[setup] === SUMMARY ==="
+python3 -c "import numpy; print('numpy:', numpy.__version__)" 2>/dev/null
+python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())" 2>/dev/null
+python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)" 2>/dev/null
+python3 -c "import torchsparse; print('torchsparse: OK')" 2>/dev/null || echo "torchsparse: MISSING"
+python3 -c "import frnn; print('FRNN: OK')" 2>/dev/null || echo "FRNN: MISSING"
+python3 -c "import pygrid_graph; print('pygrid_graph: OK')" 2>/dev/null || echo "pygrid_graph: MISSING"

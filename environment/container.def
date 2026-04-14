@@ -1,10 +1,7 @@
 # Apptainer definition file for EZ-SP environment.
 #
-# Uses a minimal Ubuntu 22.04 base from Docker Hub (~77MB). Ubuntu 22.04
-# ships with Python 3.10. CUDA is installed from the NVIDIA apt repository.
-#
-# Python packages go in setup.sh, NOT here.
-# Only OS-level packages (apt-get) belong in %post.
+# Copies FRNN + torchsparse source trees from host into SIF at build time,
+# then builds them at runtime on the GPU compute node.
 
 Bootstrap: docker
 From: ubuntu:22.04
@@ -24,35 +21,19 @@ From: ubuntu:22.04
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
     rm -rf /var/lib/apt/lists/*
 
-    # Install sparsehash (required for torchsparse compilation)
-    wget -q -O /tmp/sparsehash.tar.gz https://github.com/sparsehash/sparsehash/archive/refs/tags/sparsehash-2.0.4.tar.gz && \
-        cd /tmp && tar -xzf sparsehash.tar.gz && \
-        cd sparsehash-sparsehash-2.0.4 && \
-        ./configure --prefix=/usr/local && make -j$(nproc) && make install && \
-        cd /tmp && rm -rf sparsehash* && \
-    echo "sparsehash installed"
-
-    # Install CUDA 12.1 from NVIDIA apt repository
-    wget -q -O /tmp/cuda-keyring.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb && \
-        dpkg -i /tmp/cuda-keyring.deb && rm /tmp/cuda-keyring.deb && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        cuda-runtime-12-1 cuda-libraries-12-1 cuda-libraries-dev-12-1 && \
-    rm -rf /var/lib/apt/lists/*
-
-    # Install uv pip manager
-    pip3 install --break-system-packages uv 2>/dev/null || pip3 install uv 2>/dev/null || true
-
     # Create working directory
     mkdir -p /home/user/data
     chmod 755 /home/user
 
     echo "Container setup complete."
 
+%files
+    # Copy FRNN source into SIF
+    ../method/models/FRNN /home/user/method/models/FRNN
+
+    # Copy torchsparse source into SIF
+    ../method/models/torchsparse /home/user/method/models/torchsparse
+
 %environment
     export HOME=/root
     export PYTHONUNBUFFERED=1
-    export CUDA_HOME=/usr/local/cuda
-    export LD_LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/lib:${LD_LIBRARY_PATH}
-    export CPATH=/usr/local/include:${CPATH}
-    export PATH=/usr/local/cuda/bin:${PATH}

@@ -189,4 +189,7 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: none**
+
+## Stop Justification
+- Completed at milestone `none`.
