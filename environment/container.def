@@ -28,12 +28,15 @@ From: ubuntu:22.04
     echo "Container setup complete."
 
 %files
-    # Copy FRNN source into SIF
+    # Source path is relative to the directory containing container.def (environment/).
+    # The build context is the workspace root (/home/user on the build server).
+    # ../method/models/FRNN from environment/ = method/models/FRNN from workspace root.
     ../method/models/FRNN /home/user/method/models/FRNN
-
-    # Copy torchsparse source into SIF
     ../method/models/torchsparse /home/user/method/models/torchsparse
 
 %environment
     export HOME=/root
     export PYTHONUNBUFFERED=1
+    export CUDA_HOME=/usr/local/cuda
+    export LD_LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/lib:${LD_LIBRARY_PATH}
+    export PATH=/usr/local/cuda/bin:${PATH}
