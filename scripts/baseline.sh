@@ -17,4 +17,12 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+BASELINE="${1:-}"
+if [[ -z "$BASELINE" ]]; then
+    echo "Usage: bash scripts/baseline.sh <baseline-name>" >&2
+    echo "No runnable baseline has been packaged yet; use scripts/method.sh for EZ-SP." >&2
+    exit 2
+fi
+
+echo "Baseline '${BASELINE}' is not implemented in this reproduction workspace." >&2
+exit 2

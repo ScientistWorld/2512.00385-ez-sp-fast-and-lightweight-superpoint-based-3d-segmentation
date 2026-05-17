@@ -10,11 +10,11 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
-- [ ] Workspace validated via `python validate.py` — pending after smoke job
+- [x] Workspace validated via `python validate.py` — structural checks pass before smoke job
 - [ ] `scoring/scores.json` — reproduced numbers (NOT GENERATED — no training occurred)
-- [ ] `scoring/TARGETS.md`
-- [ ] `scoring/CONSTRAINTS.md`
-- [ ] `scoring/DIRECTION.md`
+- [x] `scoring/TARGETS.md`
+- [x] `scoring/CONSTRAINTS.md`
+- [x] `scoring/DIRECTION.md`
 
 ## Code
 - [x] Evaluation code in `eval/evaluate.py`

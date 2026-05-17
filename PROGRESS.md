@@ -9,6 +9,7 @@
 - **S3DIS dataset**: Downloaded 5.15 GB from HuggingFace (cminst/S3DIS). Verified valid zip with all 6 areas and alignment angle files.
 - **Local dependencies**: FRNN and torchsparse cloned to method/models/, torch-graph-components on PyPI
 - **Scripts**: evaluate.sh, download.sh, reproduce.sh, method.sh, baseline.sh, run.sh all drafted
+- **Scoring docs**: TARGETS, CONSTRAINTS, EXPERIMENTS, and DIRECTION are populated; EXPERIMENTS intentionally lists no completed score experiment until `scores.json` exists.
 - **Container setup**: `container.def` now installs OS-level CUDA build tooling and sparsehash; `setup.sh` installs Python packages with `uv` and builds the official FRNN and TorchSparse extensions from `method/models/`.
 - **Evaluation separation**: `eval/evaluate.py` now uses a standalone confusion matrix and does not import from `method/`.
 
@@ -34,6 +35,8 @@
 
 **Previous blocker (resolved in code)**: setup previously failed because FRNN expected `nvcc` at `/usr/local/cuda/bin/nvcc`; the container now creates that symlink and setup detects `nvcc` robustly.
 **Previous blocker (resolved in code)**: `eval/` imported the method's `ConfusionMatrix`; evaluation is now standalone.
+**Previous blocker (resolved in code)**: `eval/evaluate.py` wrote a flat wrapper object instead of the nested `scores.json` contract. It now merges results under `experiments.<name>.results.<method>` and only writes metrics declared in `reference.json`.
+**Previous blocker (resolved in code)**: public S3DIS downloads were directed at `data/s3dis`; `scripts/download.sh` now stores fetched data under `data/downloads/s3dis` and exposes the method path through a local symlink.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 

@@ -1,78 +1,35 @@
 # Scientist Constraints
 
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-A scientist agent will attempt to improve on your reproduced results.
-These constraints define what the scientist must hold fixed, so that
-any improvement reflects genuine methodological innovation — not just
-throwing more resources at the problem.
-
-CONTEXT: Your reproduction becomes a benchmark environment. The scientist
-gets your code, data, evaluation pipeline, and these constraints. They
-must beat your scores while respecting every constraint listed here.
-Without good constraints, a scientist can trivially "improve" by swapping
-in a larger model, using a richer dataset that is simply publicly avaliable, or more 
-— none of which demonstrate real scientific insight.
-
-Your job is to act as a judge: distinguish between flexible innovation
-and non-genuine improvement. Constraints should block trivial gains
-(e.g. just swapping in a bigger model) while leaving room for creative
-methodology (e.g. a clever augmentation strategy, a better loss
-function, a novel use of existing tools). When in doubt, ask: "does
-this require insight, or just more resources?" Lock down the resources,
-leave the insight open. Do not block innovation.
-
-For example, if a scientist downloads online IMDB reviews to supplement a
-sentiment dataset, that's resource scaling. But if they use an LLM to
-augment the existing training data, that's methodology — they designed
-that pipeline. This is just an example, but keep this kind of distinction 
-in mind when writing constraints.
-
-Be SPECIFIC to this paper. Generic constraints are useless. Name the
-exact model, the exact dataset, the exact splits. Explain the reasoning
-so the scientist understands the intent behind each constraint, not
-just the rule — this helps them judge edge cases on their own.
-
-Think about at least:
-- Model: architecture, size, pretrained weights
-- Data: which datasets, which splits, whether external data is allowed
-
-You may add other constraint categories if relevant to this paper
-(e.g. training procedure, evaluation protocol, problem formulation).
-
-Example for a sentiment analysis paper:
-
-## Model
-The scientist must use BERT-base-uncased (110M parameters, HuggingFace
-`bert-base-uncased`). The paper's contribution is a novel fine-tuning
-strategy, not architecture design. Switching to a larger model (e.g.
-DeBERTa-v3-large, 304M params) would improve accuracy but would not
-demonstrate any methodological insight. The scientist may modify the
-fine-tuning procedure, add adapter layers, change the classification
-head, or alter the training loop — but the base encoder must remain
-BERT-base-uncased with its standard pretrained weights.
+## Model Budget
+Submissions must stay in the lightweight 3D segmentation regime measured by
+`param_count_M`. For S3DIS experiments, the parameter count must not exceed the
+paper method's budget recorded in `scoring/reference.json`. Larger point-cloud
+backbones, ensembles, or cascades that improve accuracy by adding substantial
+capacity are out of scope.
 
 ## Data
-The scientist must use only the provided SST-2 binary sentiment
-dataset (67,349 training examples, 872 validation, 1,821 test).
-No external sentiment corpora or additional human-labeled data.
-The test split must not be used for training or validation.
+S3DIS submissions must use the official S3DIS train/test folds. Area 5 must be
+held out for `s3dis_area5`; six-fold results must use the six official area
+folds. KITTI-360 and DALES submissions must use the splits named in
+`reference.json`. No additional labeled point-cloud datasets may be mixed into
+training for these benchmark entries.
 
-Delete this comment block and fill in your actual constraints below.
+## Evaluation Protocol
+Scores must be produced by `scripts/evaluate.sh` from prediction artifacts. The
+evaluation code must not retrain, regenerate predictions, or import from
+`method/`. Prediction and target preprocessing must match the dataset loader
+used during training.
 
-At the very end, write a compliance checklist for the scientist agent.
-Each item should be a concrete, verifiable condition the scientist can
-check off before submitting. These should mirror your constraints above
-but phrased as yes/no checks.
-
-Example checklist (for the sentiment analysis example above):
+## Resource Scaling
+A scientist may change optimization details or improve the segmentation
+procedure, but may not report gains obtained by increasing the parameter budget,
+using external labels, changing the held-out splits, or ensembling multiple
+independently trained models.
 
 ## Compliance Checklist
-- [ ] Model is BERT-base-uncased (110M params), not a larger variant
-- [ ] No external sentiment datasets used beyond SST-2
-- [ ] Test split not used for training or validation
-
-ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
-
--->
+- [ ] S3DIS Area 5 is not used for training or validation in `s3dis_area5`
+- [ ] Six-fold S3DIS results use the official six held-out area folds
+- [ ] `param_count_M` is reported for S3DIS entries and stays within the target budget
+- [ ] No extra labeled point-cloud datasets are used for benchmark training
+- [ ] Scores come from saved predictions evaluated by `scripts/evaluate.sh`
+- [ ] `eval/` remains independent of `method/`

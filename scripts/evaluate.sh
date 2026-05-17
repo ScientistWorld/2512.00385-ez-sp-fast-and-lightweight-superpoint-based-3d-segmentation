@@ -10,14 +10,14 @@
 #
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
-#   {"s3dis_segmentation": {"ezsp": {"mIoU": 76.1, "OA": 88.5, ...}}}
+#   {"experiments": {"s3dis_segmentation": {"results": {"ezsp": {"mIoU": 76.1, ...}}}}}
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
 # Example usage:
 #   ./evaluate.sh ezsp                                             # evaluate with defaults
 #   ./evaluate.sh ezsp --pred-dir predictions/ezsp_s3dis           # custom pred dir
-#   ./evaluate.sh ezsp --dataset S3DIS --experiment s3dis_area5    # specific experiment
+#   ./evaluate.sh ezsp --dataset S3DIS --experiment s3dis_area5 --param-count-M 0.39
 #   ./evaluate.sh spt --dataset S3DIS                              # compare with baseline
 #
 # Called from run.sh after training, or independently.

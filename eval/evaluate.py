@@ -14,7 +14,9 @@ or (legacy superpoint_transformer format):
         semantic_pred at level 0 (points) and level 1 (superpoints)
         y (ground truth) stored in the Data object
 
-Output: scoring/scores.json — same experiment/metric structure as scoring/reference.json
+Output: scoring/scores.json — nested by experiment and method, matching
+scoring/reference.json:
+    {"experiments": {"s3dis_area5": {"results": {"ezsp": {"mIoU": 69.6}}}}}
 """
 
 import os
@@ -437,6 +439,66 @@ def score_experiment(
     }
 
 
+def load_existing_scores(path: Path) -> Dict[str, Any]:
+    """Load an existing scores.json, normalizing old/flat files if needed."""
+    if not path.exists():
+        return {"experiments": {}}
+
+    with open(path) as f:
+        data = json.load(f)
+
+    if "experiments" in data and isinstance(data["experiments"], dict):
+        return data
+
+    # Accept the previous flat format and convert it on write. Ignore metadata
+    # keys because automated scoring expects experiment keys only.
+    experiments = {}
+    for exp_name, exp_data in data.items():
+        if exp_name.startswith("_") or not isinstance(exp_data, dict):
+            continue
+        if "results" in exp_data and isinstance(exp_data["results"], dict):
+            experiments[exp_name] = exp_data
+        else:
+            experiments[exp_name] = {"results": exp_data}
+    return {"experiments": experiments}
+
+
+def flatten_score_experiments(scores: Dict[str, Any]) -> Dict[str, Dict[str, Dict[str, float]]]:
+    """Normalize nested scores.json to the structure used by score_experiment."""
+    raw = scores.get("experiments", scores)
+    out = {}
+    for exp_name, exp_data in raw.items():
+        if exp_name.startswith("_") or not isinstance(exp_data, dict):
+            continue
+        if "results" in exp_data and isinstance(exp_data["results"], dict):
+            out[exp_name] = exp_data["results"]
+        else:
+            out[exp_name] = exp_data
+    return out
+
+
+def filter_reference_metrics(
+    metrics: Dict[str, float],
+    reference: Dict[str, Any],
+    experiment: str,
+) -> Dict[str, float]:
+    """Keep only metrics declared for this experiment in reference.json."""
+    declared = (
+        reference.get("experiments", {})
+        .get(experiment, {})
+        .get("metrics", {})
+    )
+    if not declared:
+        return {
+            k: v for k, v in metrics.items()
+            if isinstance(v, (int, float)) and v is not None
+        }
+    return {
+        k: v for k, v in metrics.items()
+        if k in declared and isinstance(v, (int, float)) and v is not None
+    }
+
+
 # --------------------------------------------------------------------------- #
 # Main evaluation pipeline
 # --------------------------------------------------------------------------- #
@@ -503,6 +565,26 @@ def build_parser() -> argparse.ArgumentParser:
         type=int, default=None,
         dest="s3dis_fold",
         help="S3DIS fold number (1-6). Used to select the correct experiment key.",
+    )
+    parser.add_argument(
+        "--param-count-M",
+        type=float,
+        default=None,
+        dest="param_count_M",
+        help=(
+            "Optional model parameter count in millions. Pass this when the "
+            "experiment includes a parameter-count constraint."
+        ),
+    )
+    parser.add_argument(
+        "--throughput-Mpts",
+        type=float,
+        default=None,
+        dest="throughput_Mpts",
+        help=(
+            "Optional throughput in million points. Only include when measured "
+            "under the same protocol as the submitted artifact."
+        ),
     )
     parser.add_argument(
         "--verbose", "-v",
@@ -597,24 +679,39 @@ def main(argv: List[str] = None) -> Dict:
         class_names=class_names,
     )
 
+    if args.param_count_M is not None:
+        metrics["param_count_M"] = round(float(args.param_count_M), 4)
+    if args.throughput_Mpts is not None:
+        metrics["throughput_Mpts"] = round(float(args.throughput_Mpts), 4)
+
     log.info(f"Computed metrics: {metrics}")
 
-    # Build scores dict matching reference structure
-    method_scores = {experiment: {args.method: metrics}}
+    score_metrics = filter_reference_metrics(metrics, reference, experiment)
+    if not score_metrics:
+        log.error(
+            "No computed metrics match reference.json for experiment '%s'. "
+            "Computed keys: %s",
+            experiment,
+            sorted(metrics),
+        )
+        sys.exit(1)
 
-    # Score against reference
-    scoring_result = score_experiment(method_scores, reference)
-
-    # Write output scores.json
+    # Write/merge scores.json in the documented nested contract.
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    output = load_existing_scores(output_path)
+    output.setdefault("experiments", {})
+    output["experiments"].setdefault(experiment, {"results": {}})
+    output["experiments"][experiment].setdefault("results", {})
+    output["experiments"][experiment]["results"][args.method] = score_metrics
 
-    output = {
-        "method": args.method,
-        "experiment": experiment,
-        "metrics": metrics,
+    method_scores = flatten_score_experiments(output)
+    scoring_result = score_experiment(method_scores, reference)
+    output["_metadata"] = {
+        "last_method": args.method,
+        "last_experiment": experiment,
+        "last_args": vars(args),
         "scoring": scoring_result,
-        "args": vars(args),
     }
 
     with open(output_path, "w") as f:

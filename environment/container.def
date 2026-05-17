@@ -30,7 +30,7 @@ From: ubuntu:22.04
         cuda-toolkit-12-1 \
         libcurand-dev-12-1 && \
     ln -sfn /usr/local/cuda-12.1 /usr/local/cuda && \
-    rm -rf /var/lib/apt/lists/* || true
+    rm -rf /var/lib/apt/lists/*
 
     # Create working directory
     mkdir -p /home/user/data

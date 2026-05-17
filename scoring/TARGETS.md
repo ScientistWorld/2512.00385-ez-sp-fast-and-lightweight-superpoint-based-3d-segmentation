@@ -1,50 +1,39 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: s3dis_area5
+Tests whether a lightweight 3D semantic segmentation system can reach strong
+held-out Area 5 performance on S3DIS.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Constraint metric**: `param_count_M` (lower is better, must stay in the
+  paper's lightweight regime)
+- **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_area5 --s3dis-fold 5 --pred-dir <prediction_dir> --param-count-M <count>`
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Primary: s3dis_segmentation
+Tests whether performance holds under the paper's full six-fold S3DIS protocol.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Constraint metrics**: `param_count_M` (lower is better) and, when measured
+  under the same protocol, `throughput_Mpts` (higher is better)
+- **Evaluation**: run each fold and aggregate predictions, then call
+  `bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_segmentation --pred-dir <prediction_dir> --param-count-M <count>`
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Generalization: kitti360_segmentation
+Tests whether the same problem formulation transfers to outdoor street-level
+LiDAR segmentation.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset KITTI-360 --experiment kitti360_segmentation --pred-dir <prediction_dir>`
 
-Three kinds of targets:
+## Generalization: dales_segmentation
+Tests whether the same problem formulation transfers to large-scale aerial
+LiDAR segmentation.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset DALES --experiment dales_segmentation --pred-dir <prediction_dir>`
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Ablation: ablation_hierarchy
+Tests whether multi-level segmentation structure matters on S3DIS Area 5.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Evaluation**: score the compared variants with `--experiment ablation_hierarchy`.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Ablation: ablation_partition
+Tests whether the partitioning procedure is responsible for the Area 5 result.
+- **Benefit metric**: `mIoU` (higher is better)
+- **Evaluation**: score the compared variants with `--experiment ablation_partition`.

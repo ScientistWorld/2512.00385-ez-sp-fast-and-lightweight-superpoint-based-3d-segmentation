@@ -31,7 +31,8 @@ echo "=========================================="
 # IMPORTANT: The non-aligned version (Stanford3dDataset_v1.2.zip) is required.
 # The aligned version does NOT contain Area_*_alignmentAngle.txt files.
 
-S3DIS_DIR="$ROOT/data/s3dis"
+DOWNLOAD_ROOT="$ROOT/data/downloads"
+S3DIS_DIR="$DOWNLOAD_ROOT/s3dis"
 mkdir -p "$S3DIS_DIR"
 
 S3DIS_ZIP="$S3DIS_DIR/Stanford3dDataset_v1.2.zip"
@@ -73,13 +74,24 @@ elif [[ -f "$S3DIS_ZIP" ]] && [[ $(stat -c%s "$S3DIS_ZIP") -gt 5000000000 ]]; th
     echo "[INFO] S3DIS zip found. Will be extracted by superpoint_transformer data module."
 fi
 
+# Keep the method-facing path stable while keeping fetched public data under
+# data/downloads, the only gitignored data subdirectory. If this workspace
+# already has a real data/s3dis directory from an earlier run, leave it in
+# place; fresh clones will get a symlink.
+if [[ -L "$ROOT/data/s3dis" || ! -e "$ROOT/data/s3dis" ]]; then
+    ln -sfn downloads/s3dis "$ROOT/data/s3dis"
+else
+    echo "[OK] Existing method-facing S3DIS directory found: $ROOT/data/s3dis"
+fi
+
 echo ""
 echo "=========================================="
 echo "Download Summary"
 echo "=========================================="
 echo ""
 echo "Data directories:"
-echo "  S3DIS:    $S3DIS_DIR"
+echo "  S3DIS download: $S3DIS_DIR"
+echo "  S3DIS method path: $ROOT/data/s3dis"
 
 if [[ -f "$S3DIS_ZIP" ]] && [[ $(stat -c%s "$S3DIS_ZIP" 2>/dev/null || echo 0) -gt 5000000000 ]]; then
     echo "[OK] S3DIS data ready"

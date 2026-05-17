@@ -10,5 +10,9 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+FOLD="${1:-5}"
+
+echo "Running EZ-SP reproduction entry point for S3DIS fold ${FOLD}."
+echo "For a quick dependency/training smoke test, submit scripts/run.sh instead."
+
+bash /home/user/scripts/reproduce.sh "$FOLD"

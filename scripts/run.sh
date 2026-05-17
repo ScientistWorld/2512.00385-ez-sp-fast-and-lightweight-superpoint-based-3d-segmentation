@@ -44,6 +44,9 @@ print("torch_graph_components OK")
 PY
 
 echo "===== S3DIS CHECK ====="
+if [[ ! -e /home/user/data/s3dis && -e /home/user/data/downloads/s3dis ]]; then
+    ln -sfn downloads/s3dis /home/user/data/s3dis
+fi
 test -d /home/user/data/s3dis/raw/Area_1
 test -d /home/user/data/s3dis/raw/Area_5
 echo "S3DIS raw areas available: $(find /home/user/data/s3dis/raw -maxdepth 1 -type d -name 'Area_*' | wc -l)"

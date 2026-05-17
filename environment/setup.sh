@@ -35,7 +35,7 @@ uv pip install --system \
     omegaconf pyrootutils rootpath backports.cached-property \
     h5py pandas matplotlib seaborn colorhash numba \
     gdown plyfile pgeof pycut-pursuit pygrid-graph \
-    torch-graph-components ninja rich wandb
+    torch-graph-components ninja "rich<=14.0" wandb
 
 if command -v nvcc >/dev/null 2>&1; then
     export CUDA_HOME="$(dirname "$(dirname "$(command -v nvcc)")")"

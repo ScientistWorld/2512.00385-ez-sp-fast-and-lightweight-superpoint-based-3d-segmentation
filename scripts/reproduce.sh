@@ -29,6 +29,9 @@ echo ""
 # Step 1: Extract S3DIS if needed
 # --------------------------------------------------------------------------- #
 echo "=== Step 1: Checking S3DIS dataset ==="
+if [[ ! -e "$DATA_DIR/s3dis" && -e "$DATA_DIR/downloads/s3dis" ]]; then
+    ln -sfn downloads/s3dis "$DATA_DIR/s3dis"
+fi
 S3DIS_ZIP="$DATA_DIR/s3dis/Stanford3dDataset_v1.2.zip"
 S3DIS_RAW="$DATA_DIR/s3dis/raw/Area_1"
 
@@ -135,7 +138,11 @@ fi
 
 echo ""
 echo "=== Step 5: Evaluate ==="
-./scripts/evaluate.sh ezsp --dataset S3DIS --split test --experiment s3dis_segmentation
+./scripts/evaluate.sh ezsp \
+    --dataset S3DIS \
+    --split test \
+    --experiment s3dis_segmentation \
+    --param-count-M 0.39
 
 echo ""
 echo "=========================================="
