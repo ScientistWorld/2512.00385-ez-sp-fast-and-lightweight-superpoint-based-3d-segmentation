@@ -42,6 +42,9 @@ if command -v nvcc >/dev/null 2>&1; then
 elif [ -x /usr/local/cuda/bin/nvcc ]; then
     export CUDA_HOME=/usr/local/cuda
     export PATH=/usr/local/cuda/bin:$PATH
+elif [ -x /usr/local/cuda-12.4/bin/nvcc ]; then
+    export CUDA_HOME=/usr/local/cuda-12.4
+    export PATH=/usr/local/cuda-12.4/bin:$PATH
 elif [ -x /usr/local/cuda-12.1/bin/nvcc ]; then
     export CUDA_HOME=/usr/local/cuda-12.1
     export PATH=/usr/local/cuda-12.1/bin:$PATH

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after fixing container.def %files path failure. Build container, run setup.sh to compile FRNN/TorchSparse, then smoke-test the official EZ-SP S3DIS mini partition training path for one epoch with limited batches."
+notes: "Retry after fixing missing nvcc: container.def now installs CUDA 12.4 toolkit with a valid NVIDIA keyring URL and fail-fast %post. Then setup.sh compiles FRNN/TorchSparse and run.sh smoke-tests official EZ-SP mini partition training."

@@ -7,6 +7,7 @@ Bootstrap: docker
 From: ubuntu:22.04
 
 %post
+    set -e
     echo "Running container setup..."
 
     # Set environment
@@ -23,13 +24,13 @@ From: ubuntu:22.04
 
     # Install minimal CUDA toolkit for nvcc compilation
     echo "Installing minimal CUDA toolkit..."
-    wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1_all.deb -O /tmp/cuda-keyring.deb && \
+    wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb -O /tmp/cuda-keyring.deb && \
     dpkg -i /tmp/cuda-keyring.deb && rm /tmp/cuda-keyring.deb && \
     apt-get update -qq && \
     apt-get install -y --no-install-recommends \
-        cuda-toolkit-12-1 \
-        libcurand-dev-12-1 && \
-    ln -sfn /usr/local/cuda-12.1 /usr/local/cuda && \
+        cuda-toolkit-12-4 \
+        libcurand-dev-12-4 && \
+    ln -sfn /usr/local/cuda-12.4 /usr/local/cuda && \
     rm -rf /var/lib/apt/lists/*
 
     # Create working directory
@@ -41,5 +42,5 @@ From: ubuntu:22.04
 %environment
     export HOME=/root
     export PYTHONUNBUFFERED=1
-    export CUDA_HOME=/usr/local/cuda-12.1
-    export PATH=/usr/local/cuda-12.1/bin:$PATH
+    export CUDA_HOME=/usr/local/cuda-12.4
+    export PATH=/usr/local/cuda-12.4/bin:$PATH

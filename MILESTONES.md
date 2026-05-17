@@ -17,3 +17,7 @@
 ### [2026-05-17 23:51] - none
 - Diagnosed a container build failure caused by invalid `%files` source paths in `environment/container.def`.
 - Removed the unnecessary `%files` block; FRNN and TorchSparse sources are tracked in the workspace and built by `environment/setup.sh` at setup time.
+
+### [2026-05-17 23:55] - none
+- Diagnosed setup failure: `nvcc` was absent because the CUDA keyring URL was invalid and `%post` continued after the failed CUDA install.
+- Switched the container to a fail-fast CUDA 12.4 toolkit install using the scheduler-recommended keyring URL and updated setup/run CUDA detection.
