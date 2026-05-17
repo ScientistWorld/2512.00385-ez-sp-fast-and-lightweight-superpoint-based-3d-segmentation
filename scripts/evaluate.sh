@@ -2,9 +2,8 @@
 # Evaluation script — the standard way to evaluate work in this environment.
 #
 # This script must be SELF-CONTAINED using only code in eval/.
-# It can optionally import from method/ if the method's evaluation
-# infrastructure is needed, but the core scoring logic in eval/evaluate.py
-# is method-agnostic.
+# It must not import from method/: future approaches are evaluated by the
+# same standalone code as long as they write predictions in the expected format.
 #
 # Design it so that anyone following the same output format can run
 # this script to evaluate their results.

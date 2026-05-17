@@ -3,8 +3,8 @@
 General-purpose evaluation code for 3D semantic segmentation.
 
 Supports any method that outputs point-wise or superpoint-wise semantic
-predictions in the expected format. Integrates with the superpoint_transformer's
-ConfusionMatrix metric for mIoU computation.
+predictions in the expected format. This module is deliberately standalone:
+it must not import from method/, so future methods can be evaluated unchanged.
 
 Expected prediction file format (HDF5 or numpy):
     predictions:  int64 array  of shape (N,)  — semantic labels per point/superpoint
@@ -27,7 +27,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 
 import numpy as np
-import torch
 
 # --------------------------------------------------------------------------- #
 # Logging
@@ -42,114 +41,70 @@ log = logging.getLogger("evaluate")
 
 
 # --------------------------------------------------------------------------- #
-# Attempt to import ConfusionMatrix from superpoint_transformer; fall back to
-# a pure-Python implementation if unavailable.
+# Standalone ConfusionMatrix
 # --------------------------------------------------------------------------- #
 
-ConfusionMatrix = None
-_SP_TRANSFORMER_AVAILABLE = False
+class ConfusionMatrix:
+    """Standalone ConfusionMatrix for mIoU computation.
 
-try:
-    sys.path.insert(0, str(Path(__file__).parent.parent / "method" / "superpoint_transformer" / "src"))
-    from metrics import ConfusionMatrix as _CM
-    ConfusionMatrix = _CM
-    _SP_TRANSFORMER_AVAILABLE = True
-    log.info("Loaded ConfusionMatrix from superpoint_transformer.")
-except Exception as exc:
-    log.warning(
-        f"Could not import ConfusionMatrix from superpoint_transformer ({exc}). "
-        "Using built-in fallback. mIoU computation will still be accurate."
-    )
+    Works entirely with numpy arrays, and does not depend on the reproduced
+    method implementation.
+    """
 
+    def __init__(self, num_classes: int):
+        self.num_classes = num_classes
+        self.confmat = np.zeros((num_classes, num_classes), dtype=np.int64)
 
-# --------------------------------------------------------------------------- #
-# Fallback ConfusionMatrix (pure Python / PyTorch)
-# --------------------------------------------------------------------------- #
+    def update(self, pred: np.ndarray, target: np.ndarray):
+        """Accumulate predictions and targets into the confusion matrix.
 
-if ConfusionMatrix is None:
-    class ConfusionMatrix:
-        """Standalone ConfusionMatrix for mIoU computation.
-
-        Works entirely with numpy arrays — no PyTorch dependency required.
-        Mirrors the interface of superpoint_transformer's ConfusionMatrix.
+        Args:
+            pred: int array of shape (N,) with predicted class labels
+            target: int array of shape (N,) with ground truth labels
         """
+        pred = np.asarray(pred, dtype=np.int64).ravel()
+        target = np.asarray(target, dtype=np.int64).ravel()
+        assert pred.shape == target.shape
 
-        def __init__(self, num_classes: int):
-            self.num_classes = num_classes
-            self.confmat = np.zeros((num_classes, num_classes), dtype=np.int64)
+        valid = (target >= 0) & (target < self.num_classes)
+        pred = pred[valid]
+        target = target[valid]
+        pred = np.clip(pred, 0, self.num_classes - 1)
 
-        def update(self, pred: np.ndarray, target: np.ndarray):
-            """Accumulate predictions and targets into the confusion matrix.
+        idx = self.num_classes * target + pred
+        counts = np.bincount(idx, minlength=self.num_classes * self.num_classes)
+        self.confmat += counts.reshape(self.num_classes, self.num_classes)
 
-            Args:
-                pred:  int array of shape (N,) with predicted class labels
-                target: int array of shape (N,) with ground truth labels
-            """
-            pred = np.asarray(pred, dtype=np.int64).ravel()
-            target = np.asarray(target, dtype=np.int64).ravel()
-            assert pred.shape == target.shape
+    def iou(self) -> Tuple[np.ndarray, np.ndarray]:
+        """Compute per-class IoU on a 0-100 scale."""
+        gt_count = self.confmat.sum(axis=1).astype(np.float64)
+        pred_count = self.confmat.sum(axis=0).astype(np.float64)
+        tp = self.confmat.diagonal().astype(np.float64)
+        union = gt_count + pred_count - tp
+        iou = np.zeros(self.num_classes, dtype=np.float64)
+        seen = union > 1e-3
+        iou[seen] = (tp[seen] / (union[seen] + 1e-8)) * 100.0
+        return iou, seen
 
-            # Flatten any 2D arrays
-            if pred.ndim == 2 and pred.shape[1] == 1:
-                pred = pred.ravel()
-            if target.ndim == 2 and target.shape[1] == 1:
-                target = target.ravel()
+    def miou(self) -> float:
+        """Compute mean IoU over all seen classes."""
+        iou, seen = self.iou()
+        if not seen.any():
+            return 0.0
+        return float(iou[seen].mean())
 
-            # Treat out-of-range values as ignored (void)
-            valid = (target >= 0) & (target < self.num_classes)
-            pred = pred[valid]
-            target = target[valid]
+    def oa(self) -> float:
+        """Overall accuracy on a 0-100 scale."""
+        return float(self.confmat.diagonal().sum() / max(self.confmat.sum(), 1)) * 100.0
 
-            # Clip predictions to valid range to avoid index errors
-            pred = np.clip(pred, 0, self.num_classes - 1)
-
-            # Accumulate into confusion matrix using np.add.at (bincount-style)
-            idx = self.num_classes * target + pred
-            idx = idx.ravel()
-            counts = np.bincount(idx, minlength=self.num_classes * self.num_classes)
-            counts = counts.reshape(self.num_classes, self.num_classes)
-            self.confmat += counts
-
-        def iou(self) -> Tuple[np.ndarray, np.ndarray]:
-            """Compute per-class IoU.
-
-            Returns:
-                iou:  float array of shape (num_classes,) — IoU per class (0-100 scale)
-                seen: bool array of shape (num_classes,) — which classes were present
-            """
-            tp_plus_fn = self.confmat.sum(axis=0).astype(np.float64)
-            tp_plus_fp = self.confmat.sum(axis=1).astype(np.float64)
-            tp = self.confmat.diagonal().astype(np.float64)
-            union = tp_plus_fn + tp_plus_fp - tp
-            iou = np.zeros(self.num_classes, dtype=np.float64)
-            seen = union > 1e-3
-            iou[seen] = (tp[seen] / (union[seen] + 1e-8)) * 100.0
-            iou[~seen] = 0.0
-            return iou, seen
-
-        def miou(self) -> float:
-            """Compute mean IoU over all seen classes."""
-            iou, seen = self.iou()
-            if not seen.any():
-                return 0.0
-            return float(iou[seen].mean())
-
-        def oa(self) -> float:
-            """Overall Accuracy."""
-            diagonal = self.confmat.diagonal().sum()
-            total = self.confmat.sum()
-            return float(diagonal / max(total, 1)) * 100.0
-
-        def macc(self) -> float:
-            """Mean per-class accuracy."""
-            total = 0.0
-            count = 0
-            for i in range(self.num_classes):
-                gt_sum = self.confmat[i, :].sum()
-                if gt_sum > 0:
-                    total += self.confmat[i, i] / float(gt_sum)
-                    count += 1
-            return float(total / max(count, 1)) * 100.0
+    def macc(self) -> float:
+        """Mean per-class accuracy on a 0-100 scale."""
+        gt_count = self.confmat.sum(axis=1).astype(np.float64)
+        tp = self.confmat.diagonal().astype(np.float64)
+        seen = gt_count > 0
+        if not seen.any():
+            return 0.0
+        return float((tp[seen] / gt_count[seen]).mean()) * 100.0
 
 
 # --------------------------------------------------------------------------- #

@@ -1,5 +1,8 @@
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: none
-notes: "FIX: source trees now baked into SIF via %files. container.def copies ../method/models/FRNN and ../method/models/torchsparse (relative to environment/). .setup_wrapper.sh fixed: source path corrected + PATH includes /usr/local/bin for uv."
+notes: "Smoke-test rebuilt EZ-SP environment and run the official S3DIS mini partition training path for one epoch with limited batches. Expected outcome: method_runs if FRNN/TorchSparse build and the paper method executes end-to-end."

@@ -1,62 +1,78 @@
 #!/bin/bash
-# Setup (fix numpy, install missing packages) + train partition model
-set -e
+# GPU smoke job for the official EZ-SP partition-training path on S3DIS.
+set -euo pipefail
 cd /home/user
-
-export LOCAL_SITE="/home/user/.local/lib/python3.10/site-packages"
-mkdir -p "$LOCAL_SITE"
-export PYTHONPATH="$LOCAL_SITE:$PYTHONPATH"
 
 echo "===== SETUP PHASE (started at $(date)) ====="
 if [ -f /home/user/environment/.setup_wrapper.sh ]; then
     source /home/user/environment/.setup_wrapper.sh
-    echo "Setup complete!"
 else
-    echo "WARNING: setup wrapper not found"
+    echo "ERROR: setup wrapper not found" >&2
+    exit 1
 fi
 
-echo ""
-echo "===== ENVIRONMENT TEST ====="
-python3 -c "import numpy; print('numpy:', numpy.__version__)" 2>/dev/null
-python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())" 2>/dev/null
-python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)" 2>/dev/null
-python3 -c "import torchsparse; print('torchsparse: OK')" 2>/dev/null || echo "torchsparse: MISSING"
-python3 -c "import frnn; print('FRNN: OK')" 2>/dev/null || echo "FRNN: MISSING"
-python3 -c "import pygrid_graph; print('pygrid_graph: OK')" 2>/dev/null || echo "pygrid_graph: MISSING"
+if command -v nvcc >/dev/null 2>&1; then
+    export CUDA_HOME="$(dirname "$(dirname "$(command -v nvcc)")")"
+elif [ -x /usr/local/cuda/bin/nvcc ]; then
+    export CUDA_HOME=/usr/local/cuda
+    export PATH=/usr/local/cuda/bin:$PATH
+elif [ -x /usr/local/cuda-12.1/bin/nvcc ]; then
+    export CUDA_HOME=/usr/local/cuda-12.1
+    export PATH=/usr/local/cuda-12.1/bin:$PATH
+fi
 
-echo ""
+echo "===== ENVIRONMENT CHECK ====="
+python3 - <<'PY'
+import numpy
+import torch
+import torch_geometric
+import torch_cluster
+import torchsparse
+import frnn
+import grid_graph
+import torch_graph_components
+
+assert torch.cuda.is_available(), "CUDA is not available"
+print("numpy", numpy.__version__)
+print("torch", torch.__version__, "cuda", torch.version.cuda)
+print("torch_geometric", torch_geometric.__version__)
+print("torch_cluster OK")
+print("torchsparse OK")
+print("FRNN OK")
+print("grid_graph OK")
+print("torch_graph_components OK")
+PY
+
 echo "===== S3DIS CHECK ====="
-if [ -d "/home/user/data/s3dis/raw/Area_1" ]; then
-    echo "S3DIS found: $(ls /home/user/data/s3dis/raw/ | wc -l) areas"
-else
-    echo "S3DIS not found"
-fi
+test -d /home/user/data/s3dis/raw/Area_1
+test -d /home/user/data/s3dis/raw/Area_5
+echo "S3DIS raw areas available: $(find /home/user/data/s3dis/raw -maxdepth 1 -type d -name 'Area_*' | wc -l)"
 
-echo ""
-echo "===== TRAIN PARTITION MODEL (started at $(date)) ====="
-export PYTHONPATH="/home/user/method/superpoint_transformer:$LOCAL_SITE:$PYTHONPATH"
+echo "===== TRAIN EZ-SP PARTITION SMOKE (started at $(date)) ====="
+export PYTHONPATH="/home/user/method/superpoint_transformer:${PYTHONPATH:-}"
 export PROJECT_ROOT="/home/user/method/superpoint_transformer"
-export CUDA_HOME=/usr/local/cuda
-export PATH=/usr/local/cuda/bin:$PATH
-mkdir -p /home/user/checkpoints
+export HYDRA_FULL_ERROR=1
+mkdir -p /home/user/checkpoints /home/user/logs /home/user/tmp/ezsp_smoke
 
 python3 /home/user/method/superpoint_transformer/src/train.py \
     experiment=partition/s3dis_ezsp.yaml \
     datamodule.fold=5 \
     datamodule.trainval=True \
     datamodule.val_on_test=True \
+    datamodule.mini=True \
+    datamodule.in_memory=False \
+    datamodule.dataloader.num_workers=0 \
+    datamodule.dataloader.persistent_workers=False \
     logger=none \
     trainer.accelerator=gpu \
     trainer.devices=1 \
-    trainer.max_epochs=100 \
-    trainer.check_val_every_n_epoch=10 \
-    callbacks.checkpoint.save_top_k=1 \
-    callbacks.checkpoint.monitor=val/omiou \
-    callbacks.checkpoint.mode=max \
-    callbacks.checkpoint.dirpath=/home/user/checkpoints \
-    callbacks.checkpoint.filename="partition_fold5" \
+    trainer.max_epochs=1 \
+    trainer.limit_train_batches=2 \
+    trainer.limit_val_batches=1 \
+    trainer.num_sanity_val_steps=0 \
+    callbacks.checkpoint.save_top_k=0 \
     paths.data_dir=/home/user/data \
-    2>&1 | tee /home/user/logs/partition_train.log
+    hydra.run.dir=/home/user/logs/ezsp_smoke \
+    2>&1 | tee /home/user/logs/ezsp_smoke/partition_train_smoke.log
 
-echo ""
 echo "===== DONE (finished at $(date)) ====="

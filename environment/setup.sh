@@ -1,65 +1,93 @@
 #!/bin/bash
-# Minimal setup: numpy fix + FRNN + torchsparse + pygrid_graph.
-# torch + PyG assumed pre-installed in base SIF.
-# Uses uv from /usr/local/bin/uv (no --no-cache to use shared cache).
+# Python setup for the EZ-SP reproduction.
+# Installs Python dependencies and compiles the official FRNN / TorchSparse
+# extensions against the CUDA toolkit provided by environment/container.def.
 
-set -e
+set -euo pipefail
 
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 export UV_NO_PROGRESS=1
-export CUDA_HOME=/usr/local/cuda
-export PATH=/usr/local/cuda/bin:$PATH
-export MAX_JOBS=4
+export PATH=/opt/uv/bin:$PATH
 
 echo "[setup] Starting at $(date)"
 
-# === FIX NUMPY (critical — torch 2.2.0 needs numpy 1.x) ===
-echo "[setup] Fixing numpy..."
-uv pip install --system "numpy<2" 2>&1 | tail -3
+if ! command -v uv >/dev/null 2>&1; then
+    python3 -m pip install --break-system-packages uv
+fi
 
-# === FRNN ===
-echo "[setup] Checking FRNN..."
-if python3 -c "import frnn; print('FRNN OK')" 2>/dev/null; then
-    echo "[setup] FRNN already installed"
+echo "[setup] Installing Python dependencies..."
+uv pip install --system \
+    "numpy<2" \
+    torch==2.2.0 torchvision==0.17.0 \
+    --index-url https://download.pytorch.org/whl/cu121
+
+uv pip install --system \
+    pyg_lib torch_scatter torch_sparse torch_cluster \
+    -f https://data.pyg.org/whl/torch-2.2.0+cu121.html
+
+uv pip install --system \
+    "torch_geometric==2.3.0" \
+    "torchmetrics==0.11.4" \
+    "pytorch-lightning==2.2.0" \
+    lightning-utilities \
+    hydra-core hydra-colorlog hydra-submitit-launcher \
+    omegaconf pyrootutils rootpath backports.cached-property \
+    h5py pandas matplotlib seaborn colorhash numba \
+    gdown plyfile pgeof pycut-pursuit pygrid-graph \
+    torch-graph-components ninja rich wandb
+
+if command -v nvcc >/dev/null 2>&1; then
+    export CUDA_HOME="$(dirname "$(dirname "$(command -v nvcc)")")"
+elif [ -x /usr/local/cuda/bin/nvcc ]; then
+    export CUDA_HOME=/usr/local/cuda
+    export PATH=/usr/local/cuda/bin:$PATH
+elif [ -x /usr/local/cuda-12.1/bin/nvcc ]; then
+    export CUDA_HOME=/usr/local/cuda-12.1
+    export PATH=/usr/local/cuda-12.1/bin:$PATH
 else
-    echo "[setup] Installing FRNN build deps..."
-    uv pip install --system backports.cached-property rootpath ninja 2>&1 | tail -2
-    echo "[setup] Building FRNN prefix_sum..."
+    echo "[setup] ERROR: nvcc was not found; FRNN and TorchSparse cannot be built." >&2
+    exit 1
+fi
+
+export FORCE_CUDA=1
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0;8.6;8.9;9.0}"
+echo "[setup] CUDA_HOME=${CUDA_HOME}"
+"${CUDA_HOME}/bin/nvcc" --version | grep release || true
+
+echo "[setup] Linking official dependencies into superpoint_transformer/src/dependencies..."
+mkdir -p /home/user/method/superpoint_transformer/src/dependencies
+if [ -d /home/user/method/models/FRNN ]; then
+    ln -sfn /home/user/method/models/FRNN /home/user/method/superpoint_transformer/src/dependencies/FRNN
+fi
+
+echo "[setup] Building FRNN..."
+if python3 -c "import frnn" >/dev/null 2>&1; then
+    echo "[setup] FRNN already importable"
+else
     cd /home/user/method/models/FRNN/external/prefix_sum
-    uv pip install --system . 2>&1 | tail -3
-    cd /home/user
-    echo "[setup] Building FRNN main (CUDA)..."
+    uv pip install --system --no-build-isolation .
     cd /home/user/method/models/FRNN
-    FORCE_CUDA=1 uv pip install --system . 2>&1 | tail -5
-    cd /home/user
-    echo "[setup] FRNN done"
+    uv pip install --system --no-build-isolation .
 fi
 
-# === torchsparse ===
-echo "[setup] Checking torchsparse..."
-if python3 -c "import torchsparse; print('torchsparse OK')" 2>/dev/null; then
-    echo "[setup] torchsparse already installed"
+echo "[setup] Building TorchSparse..."
+if python3 -c "import torchsparse" >/dev/null 2>&1; then
+    echo "[setup] TorchSparse already importable"
 else
-    echo "[setup] Installing sparsehash..."
-    apt-get update -qq && apt-get install -y --no-install-recommends libsparsehash-dev && rm -rf /var/lib/apt/lists/* 2>/dev/null || true
-    echo "[setup] Building torchsparse (CUDA)..."
     cd /home/user/method/models/torchsparse
-    FORCE_CUDA=1 MAX_JOBS=4 uv pip install --system . 2>&1 | tail -5
-    cd /home/user
-    echo "[setup] torchsparse done"
+    uv pip install --system --no-build-isolation .
 fi
 
-# === pygrid_graph ===
-echo "[setup] Installing pygrid_graph..."
-uv pip install --system pygrid-graph 2>&1 | tail -2
+cd /home/user
 
 echo "[setup] Done at $(date)"
-echo ""
 echo "[setup] === SUMMARY ==="
-python3 -c "import numpy; print('numpy:', numpy.__version__)" 2>/dev/null
-python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())" 2>/dev/null
-python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)" 2>/dev/null
-python3 -c "import torchsparse; print('torchsparse: OK')" 2>/dev/null || echo "torchsparse: MISSING"
-python3 -c "import frnn; print('FRNN: OK')" 2>/dev/null || echo "FRNN: MISSING"
-python3 -c "import pygrid_graph; print('pygrid_graph: OK')" 2>/dev/null || echo "pygrid_graph: MISSING"
+python3 -c "import numpy; print('numpy:', numpy.__version__)"
+python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())"
+python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)"
+python3 -c "import torch_cluster; print('torch_cluster: OK')"
+python3 -c "import torchsparse; print('torchsparse: OK')"
+python3 -c "import frnn; print('FRNN: OK')"
+python3 -c "import grid_graph; print('grid_graph: OK')"
+python3 -c "import torch_graph_components; print('torch_graph_components: OK')"

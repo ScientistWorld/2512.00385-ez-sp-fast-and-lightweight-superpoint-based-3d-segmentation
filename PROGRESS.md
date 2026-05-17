@@ -9,11 +9,12 @@
 - **S3DIS dataset**: Downloaded 5.15 GB from HuggingFace (cminst/S3DIS). Verified valid zip with all 6 areas and alignment angle files.
 - **Local dependencies**: FRNN and torchsparse cloned to method/models/, torch-graph-components on PyPI
 - **Scripts**: evaluate.sh, download.sh, reproduce.sh, method.sh, baseline.sh, run.sh all drafted
-- **Container setup**: Fixed container.def to use ghcr.io base image, setup.sh properly separated
+- **Container setup**: `container.def` now installs OS-level CUDA build tooling and sparsehash; `setup.sh` installs Python packages with `uv` and builds the official FRNN and TorchSparse extensions from `method/models/`.
+- **Evaluation separation**: `eval/evaluate.py` now uses a standalone confusion matrix and does not import from `method/`.
 
 ## Results
 
-**No results yet** — first container build attempt submitted.
+**No reproduced scores yet** — prior jobs only checked the environment. The next submitted job is a GPU smoke run for the official EZ-SP S3DIS partition training path.
 
 ### What Was Planned
 
@@ -23,19 +24,18 @@
 
 ## Remaining
 
-1. Container build must succeed (using ghcr.io base image)
-2. Install all Python packages via setup.sh
-3. Extract S3DIS dataset from zip
-4. Train partition model (CNN embeddings) on S3DIS fold 5 (~20 min)
-5. Train semantic segmentation model on S3DIS fold 5 (~3 hours)
-6. Evaluate and compare to paper's 76.1 mIoU
-7. Optionally train all 6 folds for full 6-fold evaluation
+1. Confirm the rebuilt environment compiles/imports FRNN, TorchSparse, grid_graph, PyG, and torch_graph_components.
+2. Run the official EZ-SP partition model on mini S3DIS for one epoch with limited batches to reach `method_runs`.
+3. Scale to a fold-5 partition training/evaluation run and write `scoring/scores.json`.
+4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
+5. Optionally train all 6 folds for full S3DIS evaluation.
 
 ## Issues
 
-**Previous blocker (resolved)**: Docker Hub rate limit — switching to ghcr.io for base image
-**Pending**: Need to verify container build and package installation
-**Pending**: Training time for full 6-fold (18-24 hours) exceeds budget; will start with 1 fold for core claim validation
+**Previous blocker (resolved in code)**: setup previously failed because FRNN expected `nvcc` at `/usr/local/cuda/bin/nvcc`; the container now creates that symlink and setup detects `nvcc` robustly.
+**Previous blocker (resolved in code)**: `eval/` imported the method's `ConfusionMatrix`; evaluation is now standalone.
+**Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
+**Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 
 ## Deviations from Paper
 

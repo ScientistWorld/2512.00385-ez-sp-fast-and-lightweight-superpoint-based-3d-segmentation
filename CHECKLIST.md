@@ -10,7 +10,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
-- [ ] Workspace validated via `python validate.py` — NOT RUN (container build pending)
+- [ ] Workspace validated via `python validate.py` — pending after smoke job
 - [ ] `scoring/scores.json` — reproduced numbers (NOT GENERATED — no training occurred)
 - [ ] `scoring/TARGETS.md`
 - [ ] `scoring/CONSTRAINTS.md`
@@ -19,7 +19,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Code
 - [x] Evaluation code in `eval/evaluate.py`
 - [x] Method codebase in `method/superpoint_transformer/` (cloned from GitHub)
-- [ ] Baseline implementation in `baseline/` (planned — KPConv or SPG)
+- [ ] Baseline implementation in `baseline/` (planned after method smoke)
 
 ## Scripts
 - [x] `scripts/evaluate.sh`
@@ -30,7 +30,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `scripts/run.sh`
 
 ## Environment
-- [x] `environment/container.def` — using ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+- [x] `environment/container.def` — Ubuntu 22.04 with CUDA 12.1 toolkit installed at build time
 - [x] `environment/setup.sh` — pip packages, separated from container.def
 
 ## Data
@@ -38,7 +38,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [ ] Pretrained models downloaded if needed — N/A (training from scratch)
 
 ## Milestones
-- [ ] `method_runs` — PENDING (container build submitted)
+- [ ] `method_runs` — PENDING (official EZ-SP smoke job prepared)
 - [ ] `core_claim` — PENDING
 - [ ] `core_claim_plus` — PENDING
 - [ ] `secondary_claims` — PENDING
