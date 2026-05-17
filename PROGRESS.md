@@ -37,6 +37,7 @@
 **Previous blocker (resolved in code)**: `eval/` imported the method's `ConfusionMatrix`; evaluation is now standalone.
 **Previous blocker (resolved in code)**: `eval/evaluate.py` wrote a flat wrapper object instead of the nested `scores.json` contract. It now merges results under `experiments.<name>.results.<method>` and only writes metrics declared in `reference.json`.
 **Previous blocker (resolved in code)**: public S3DIS downloads were directed at `data/s3dis`; `scripts/download.sh` now stores fetched data under `data/downloads/s3dis` and exposes the method path through a local symlink.
+**Previous blocker (resolved in code)**: container build failed before `%post` because `%files` used paths relative to `environment/`. The method sources are already in the workspace at setup/runtime, so the `%files` block was removed.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 

@@ -9,7 +9,11 @@
 - Located the official implementation in `method/superpoint_transformer` and prepared a one-GPU S3DIS mini smoke job that runs the official partition training pipeline.
 - Fixed the container/setup path for CUDA extension builds and removed the evaluator's dependency on `method/`.
 
-### [2026-05-17 23:58] - none
+### [2026-05-17 23:49] - none
 - Audited the inherited workspace and confirmed the method path is authentic EZ-SP, not a surrogate.
 - Fixed the evaluator output contract so `scoring/scores.json` is written in the nested experiment/method structure expected by the benchmark.
 - Filled required scoring direction/constraint/target documentation and kept the milestone at `none` pending a successful compute-node method run.
+
+### [2026-05-17 23:51] - none
+- Diagnosed a container build failure caused by invalid `%files` source paths in `environment/container.def`.
+- Removed the unnecessary `%files` block; FRNN and TorchSparse sources are tracked in the workspace and built by `environment/setup.sh` at setup time.

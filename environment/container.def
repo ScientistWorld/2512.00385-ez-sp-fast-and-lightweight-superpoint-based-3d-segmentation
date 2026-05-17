@@ -38,10 +38,6 @@ From: ubuntu:22.04
 
     echo "Container setup complete."
 
-%files
-    ../method/models/FRNN /home/user/method/models/FRNN
-    ../method/models/torchsparse /home/user/method/models/torchsparse
-
 %environment
     export HOME=/root
     export PYTHONUNBUFFERED=1

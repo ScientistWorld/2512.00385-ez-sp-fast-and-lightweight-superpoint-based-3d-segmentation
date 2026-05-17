@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "After audit fixes to scoring docs/evaluator packaging, smoke-test the rebuilt EZ-SP environment and run the official S3DIS mini partition training path for one epoch with limited batches. Expected outcome: method_runs if FRNN/TorchSparse build and the paper method executes end-to-end."
+notes: "Retry after fixing container.def %files path failure. Build container, run setup.sh to compile FRNN/TorchSparse, then smoke-test the official EZ-SP S3DIS mini partition training path for one epoch with limited batches."
