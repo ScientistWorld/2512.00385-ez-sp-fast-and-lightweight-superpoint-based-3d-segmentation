@@ -9,9 +9,14 @@ export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 export UV_NO_PROGRESS=1
 export PYTHONNOUSERSITE=1
+export TMPDIR=/tmp
+export TMP=/tmp
+export TEMP=/tmp
+export CUDA_CACHE_PATH=/tmp/cuda_cache
 export PATH=/opt/uv/bin:$PATH
 
 echo "[setup] Starting at $(date)"
+mkdir -p "$TMPDIR" "$CUDA_CACHE_PATH"
 
 if ! command -v uv >/dev/null 2>&1; then
     python3 -m pip install --break-system-packages uv

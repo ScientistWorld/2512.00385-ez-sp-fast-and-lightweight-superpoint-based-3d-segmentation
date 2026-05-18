@@ -29,3 +29,7 @@
 ### [2026-05-18 00:08] - none
 - Diagnosed setup failure during FRNN compilation: the build used a user-site PyTorch CUDA 13.0 package instead of the intended system PyTorch 2.2.0 CUDA 12.1 wheel.
 - Updated `setup.sh` to ignore user-site packages and verify the active torch/CUDA wheel before compiling CUDA extensions.
+
+### [2026-05-18 00:29] - none
+- Diagnosed setup failure during CUDA extension compilation: `nvcc` tried to write temporary files into an unavailable host scratch directory.
+- Updated `setup.sh` to force compiler temporary files and CUDA cache into container-local `/tmp`, then prepared another official EZ-SP mini S3DIS smoke submission.

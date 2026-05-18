@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after CUDA extension build used user-site torch CUDA 13.0. setup.sh now sets PYTHONNOUSERSITE=1 and verifies active torch 2.2.0+cu121 before compiling FRNN/TorchSparse, then run.sh smoke-tests official EZ-SP mini partition training."
+notes: "Retry after nvcc failed to write temporary files under an unavailable host scratch path. setup.sh now forces TMPDIR/TMP/TEMP and CUDA_CACHE_PATH to container-local /tmp, then run.sh smoke-tests official EZ-SP mini partition training."
