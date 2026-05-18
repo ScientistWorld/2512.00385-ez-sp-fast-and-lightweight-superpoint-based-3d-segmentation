@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Broaden compact EZ-SP partition-quality reproduction to 16 S3DIS Area 5 rooms at 8192 points per room, then score against a matched grid baseline."
+notes: "Run a feasible denser compact EZ-SP partition-quality follow-up on 8 S3DIS Area 5 rooms at 8192 points per room, then score against a matched grid baseline."
