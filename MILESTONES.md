@@ -40,4 +40,4 @@
 - Confirmed the latest CPU smoke job refreshed train/test slice scores, while the full compact Area 5 result remains backed by completed GPU job `d313f8e5-439`.
 
 ## Stop Justification
-- The current highest verified milestone is `core_claim_plus`. The compact Area 5 partition gym is validated, packaged, and ready for final handoff.
+- Completed at milestone `core_claim_plus`.

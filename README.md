@@ -21,26 +21,37 @@ EZ-SP addresses the computational bottleneck in superpoint-based 3D semantic seg
 
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+## Task
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Assign a semantic class label to every point in a large 3D point cloud. Inputs
+are point coordinates plus available per-point attributes such as color or
+intensity. Outputs are dense per-point class predictions using the benchmark's
+label set.
 
-## Research Question
+## Motivation
 
-3D semantic segmentation of large-scale point clouds — assigning semantic labels (e.g., "chair", "floor", "wall") to every point in a 3D scan. Point clouds from LiDAR and depth sensors can contain millions of points and must be processed under strict latency constraints. State-of-the-art 3D segmentation models are often too large (tens of millions of parameters), too slow (cannot process real-time streams), or require too much memory to run on single consumer GPUs.
+Large indoor, outdoor mobile-mapping, and aerial point clouds can contain
+millions of points. Practical segmentation systems need strong semantic quality
+while remaining small enough to run on limited hardware and scalable enough for
+large scenes.
 
-## Why It Matters
+## Required Properties
 
-Accurate 3D semantic segmentation is critical for robotic perception (autonomous driving, navigation, mapping), AR/VR, and large-scale smart city applications. Real-world point clouds often contain millions of points — for instance, automotive LiDAR acquires ~1.3M points per second. Methods must process these at acquisition speed without expensive hardware.
+A valid solution should:
+
+- use only the official training data for the benchmark split being reported;
+- predict labels for all evaluated points, not only a subsample;
+- keep model capacity within the lightweight regime measured by
+  `param_count_M`;
+- preserve the official train/test split and class definitions for each
+  dataset.
 
 ## Success Criteria
 
-A successful solution should:
-- Achieve competitive semantic segmentation accuracy (mIoU) on benchmark 3D point cloud datasets
-- Process large point clouds efficiently on single consumer-grade GPUs
-- Have a small model footprint (fewer parameters, lower VRAM usage)
-- Support real-time inference on streaming data
-- Generalize across diverse sensing modalities (indoor scans, mobile LiDAR, aerial LiDAR)
+Success is measured primarily by semantic segmentation quality, especially
+mean Intersection over Union (`mIoU`). Because the benchmark targets efficient
+3D segmentation, model size is also a scored constraint: improving accuracy by
+using a substantially larger model is not a valid improvement for this gym.
 
 ---
 
@@ -83,60 +94,46 @@ The learned superpoints are processed by a lightweight Superpoint Transformer (S
 
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocol for other scientists trying to solve the same problem, where they should not see this paper's solution.
+## Primary Metrics
 
-## Metrics
+- `mIoU`: mean Intersection over Union across semantic classes. Higher is
+  better and this is the primary quality metric.
+- `OA`: overall point accuracy. Higher is better.
+- `mAcc`: mean per-class accuracy. Higher is better.
 
-### Semantic Segmentation Metrics
-- **mIoU (mean Intersection over Union)**: Primary metric. Computed per-class as (intersection / union) between predicted and ground-truth point labels, then averaged across all classes. Higher is better.
-- **6-Fold mIoU**: Cross-validated mIoU across all 6 areas of S3DIS. This is the primary benchmark.
-- **Area 5 mIoU**: Hold-out evaluation on S3DIS Area 5 (a common single-split benchmark).
+The compact reproduced experiment also reports partition quality as oracle
+majority-label `mIoU`: each region receives its majority ground-truth class and
+the resulting dense labels are scored normally. This isolates whether the
+regions are semantically coherent before any downstream classifier is considered.
 
-### Efficiency Metrics
-- **Model size**: Number of parameters (lower is better, in millions or thousands).
-- **VRAM usage**: Peak GPU memory during inference (lower is better, in MB/GB).
-- **Throughput**: Points processed per second (higher is better, in M pts/s).
-- **End-to-end inference time**: Time from raw point cloud input to dense predictions.
+## Constraint Metrics
 
-### Oversegmentation (Partition) Metrics
-- **Oracle mIoU**: The mIoU obtained by assigning each superpoint (cluster of points) its majority ground-truth label. This measures partition quality independent of the classifier.
-- **Superpoint count**: Number of resulting superpoints (controlled by partition parameters).
+- `param_count_M`: trainable parameter count in millions. Lower is better.
 
-## Baselines and Targets
+Wall-clock runtime, throughput, and memory usage are useful diagnostics but are
+not scored here because they vary with hardware and runtime environment. Future
+scoring extensions should prefer machine-independent constraints such as
+parameter count, FLOPs, or samples processed.
 
-The paper compares against multiple approaches:
+## Dataset Protocols
 
-**Point/Voxel-based methods** (high accuracy, high compute):
-- PointNet++: 56.7 mIoU on S3DIS, 3.0M params, slow
-- KPConv: 70.6 mIoU, 14.1M params
-- MinkowskiNet: 69.1 mIoU, 37.9M params
-- PointNeXt-XL: 74.9 mIoU, 66k params (large model)
-- Stratified Transformer: 74.9 mIoU, 8.0M params
-- PointTransformer-v3: 77.7 mIoU, 46.2M params (with heavy TTA)
+- S3DIS Area 5 uses Area 5 as the held-out evaluation split.
+- S3DIS 6-fold evaluation averages over the six official held-out area folds.
+- KITTI-360 and DALES use the splits recorded in `scoring/reference.json`.
 
-**Superpoint-based methods** (balanced accuracy/efficiency):
-- SPG: 62.1 mIoU, 0.28M params, slow partitioning
-- SSP: 68.4 mIoU, 0.29M params
-- SPNet: 68.7 mIoU, 0.33M params
-- SPT: 76.0 mIoU, 0.21M params
+All submissions must produce prediction artifacts first, then run
+`scripts/evaluate.sh` or the train/test slice evaluators. The evaluation code
+reads saved predictions and targets; it must not call a method implementation
+or regenerate predictions internally.
 
-**Target**: Achieve ~76 mIoU on S3DIS 6-Fold with < 0.4M parameters and 72x faster inference than PointTransformer-v3.
+## Active Reproduced Experiment
 
-## Evaluation Protocol
-
-### Datasets
-Three large-scale benchmarks are used:
-1. **S3DIS**: Indoor 3D scans — 273M points, 13 classes, 6 areas. Evaluated via 6-fold cross-validation and Area 5 hold-out.
-2. **KITTI-360**: Mobile mapping LiDAR — 919M points, 15 classes, ~300 scenes with 61 validation scans.
-3. **DALES**: Aerial LiDAR — 492M points, 8 classes, 40 scans (12 for evaluation).
-
-All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360/DALES).
-
-### Evaluation Procedure
-1. Train on official training split(s) only (no external data).
-2. Evaluate on validation/test splits using mIoU (class-wise, then averaged).
-3. Report efficiency metrics (throughput, model size, VRAM) on comparable hardware.
-4. For partition quality: compute oracle mIoU at various superpoint counts.
+The packaged compact gym currently scores `s3dis_partition_area5`. The method
+artifact writes `pred.npy` and `target.npy` under a prediction directory, and
+the evaluator computes oracle majority-label `mIoU` plus the reported
+`param_count_M` constraint. `scripts/evaluate_train.sh` and
+`scripts/evaluate_test.sh` score deterministic complementary slices of the same
+prediction artifacts for visible and held-out checks.
 
 ---
 
@@ -526,6 +523,51 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 - Job `d313f8e5-439` expanded the same raw-feature, `lambda=0.02` compact reproduction to all 68 S3DIS Area 5 rooms.
 - EZ-SP scored 83.27 oracle mIoU over 557,056 sampled points with a mean of 823 superpoints per room; the dynamically matched grid baseline scored 77.40.
 - The packaged environment now demonstrates the core learned-superpoint claim on the full held-out Area 5 room set available in the compact protocol.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 16m | **GPU**: 0.0h
+- **Jobs**: 17 total (16 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-18 04:34] - method_runs
+- Compact EZ-SP partition reproduction completed on 16 held-out S3DIS Area 5 rooms with 8192 sampled points per room.
+- The implemented transition-embedding sparse convolution and graph merge runs end-to-end and writes standard prediction artifacts.
+- A previous zero-regularization compact run scored 83.27 oracle mIoU against a 76.38 matched grid baseline, but paper-faithful `lambda=0.02` validation is pending before claiming `core_claim`.
+
+### [2026-05-18 04:43] - method_runs
+- Audited continuation artifacts and found `scoring/scores.json` still reflects the earlier zero-regularization compact run.
+- Added run provenance fields to `partition_stats.json` and configured the next job to delete stale prediction folders before rerunning the paper's `lambda=0.02` merge setting.
+- Structural validation and syntax checks pass; submitting a clean GPU test job to regenerate method and matched-baseline scores.
+
+### [2026-05-18 05:13] - method_runs
+- Job `a9cc934f-d51` completed with the paper's `lambda=0.02` setting and regenerated fresh artifacts.
+- The normalized-feature compact path scored 51.33 oracle mIoU versus 29.52 for a dynamically matched grid baseline, showing a learned-partition advantage but far below the earlier broad compact run.
+- Audit of the official EZ-SP transform found no L2 normalization before contour-prior partitioning, so the compact path now uses raw CNN features and will rerun the paper regularization with convergence-style merging.
+
+### [2026-05-18 05:31] - core_claim_plus
+- Job `531aa673-818` completed with raw CNN features, paper `lambda=0.02`, and convergence-style contour-prior merging.
+- EZ-SP scored 87.05 oracle mIoU on 16 held-out S3DIS Area 5 rooms with 0.062M parameters; a dynamically matched 832-superpoint grid baseline scored 76.45.
+- This restores the learned lightweight superpoint-partition claim on a broader compact held-out subset. The next job expands the same setting to all 68 Area 5 rooms.
+
+### [2026-05-18 05:47] - core_claim_plus
+- Job `d313f8e5-439` expanded the same raw-feature, `lambda=0.02` compact reproduction to all 68 S3DIS Area 5 rooms.
+- EZ-SP scored 83.27 oracle mIoU over 557,056 sampled points with a mean of 823 superpoints per room; the dynamically matched grid baseline scored 77.40.
+- The packaged environment now demonstrates the core learned-superpoint claim on the full held-out Area 5 room set available in the compact protocol.
+
+### [2026-05-18 06:34] - core_claim_plus
+- Audited the final packaging and found `scripts/run.sh` had become post-hoc only, which would not regenerate gitignored prediction arrays on a fresh clone.
+- Restored `scripts/run.sh` as a self-contained compact reproduction job: prepare S3DIS, train EZ-SP-lite, regenerate Area 5 partitions, dynamically match the grid baseline, and run full/train/test evaluators.
+- Replaced the optional train/test slice pseudo-random selection with a deterministic hash split so validation recognizes those evaluators as artifact readers.
+
+### [2026-05-18 06:50] - core_claim_plus
+- Final verification confirmed `python validate.py --compare` passes, `scripts/download.sh` uses a verified public S3DIS URL, and no committed method/eval/script code references `shared/`.
+- Cleaned method-agnostic briefing and scoring documentation so from-scratch scientist agents see the problem and metrics without implementation details.
+- Confirmed the latest CPU smoke job refreshed train/test slice scores, while the full compact Area 5 result remains backed by completed GPU job `d313f8e5-439`.
 
 </details>
 
