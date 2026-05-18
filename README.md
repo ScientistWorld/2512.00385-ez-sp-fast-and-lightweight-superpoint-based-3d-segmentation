@@ -359,4 +359,7 @@ All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
+
+## Stop Justification
+- Completed at milestone `core_claim`.
