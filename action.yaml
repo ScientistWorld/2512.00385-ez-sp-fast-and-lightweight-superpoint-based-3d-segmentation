@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after fixing missing nvcc: container.def now installs CUDA 12.4 toolkit with a valid NVIDIA keyring URL and fail-fast %post. Then setup.sh compiles FRNN/TorchSparse and run.sh smoke-tests official EZ-SP mini partition training."
+notes: "Retry after setup overlay lacked method/models/FRNN. container.def now copies FRNN and TorchSparse with workspace-root-relative %files paths, then setup.sh compiles them and run.sh smoke-tests official EZ-SP mini partition training."

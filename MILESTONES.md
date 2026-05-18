@@ -21,3 +21,7 @@
 ### [2026-05-17 23:55] - none
 - Diagnosed setup failure: `nvcc` was absent because the CUDA keyring URL was invalid and `%post` continued after the failed CUDA install.
 - Switched the container to a fail-fast CUDA 12.4 toolkit install using the scheduler-recommended keyring URL and updated setup/run CUDA detection.
+
+### [2026-05-18 00:02] - none
+- Diagnosed setup failure after CUDA install: the setup overlay did not include `method/models/FRNN`.
+- Restored `%files` using workspace-root-relative source paths so FRNN and TorchSparse are present for setup-time extension builds.
