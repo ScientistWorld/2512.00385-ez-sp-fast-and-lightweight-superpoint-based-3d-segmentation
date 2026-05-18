@@ -46,13 +46,11 @@ elif [[ -f "$S3DIS_ZIP" ]]; then
     echo "[INFO] Re-downloading..."
     rm -f "$S3DIS_ZIP"
     wget --progress=bar:force:noscroll \
-         --no-clobber \
          -O "$S3DIS_ZIP" \
          "https://huggingface.co/datasets/cminst/S3DIS/resolve/main/Stanford3dDataset_v1.2.zip"
 else
     echo "[DOWNLOAD] S3DIS from HuggingFace..."
     wget --progress=bar:force:noscroll \
-         --no-clobber \
          -O "$S3DIS_ZIP" \
          "https://huggingface.co/datasets/cminst/S3DIS/resolve/main/Stanford3dDataset_v1.2.zip"
 fi
