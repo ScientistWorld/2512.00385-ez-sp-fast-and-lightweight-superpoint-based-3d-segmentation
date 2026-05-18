@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -19,3 +19,8 @@
 ### [2026-05-18 03:40] - core_claim
 - Audit confirmed the compact implementation contains the paper's transition loss, sparse-convolution embedding computation, 8-NN graph, and contour-prior merge gain.
 - Found that the staged broader run had not produced new evaluated artifacts; retargeted the next submission to a smaller denser-point follow-up rather than claiming a higher milestone prematurely.
+
+### [2026-05-18 03:50] - core_claim_plus
+- Job `3d5638d1-d78` completed the denser compact partition-quality setting on eight held-out S3DIS Area 5 rooms with 8192 sampled points per room.
+- EZ-SP scored 84.92 oracle mIoU with 0.062M parameters; the matched-budget grid partition baseline scored 77.83 oracle mIoU.
+- This confirms the compact reproduction's core claim on an additional point-density setting beyond the prior 4096-point run.

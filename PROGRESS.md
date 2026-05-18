@@ -18,12 +18,12 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 77.13 | 93.9 | compact core claim plus |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 84.92 | 93.9 | compact core claim plus |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
-| `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 68.23 | n/a | same-budget baseline |
+| `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 77.83 | n/a | same-budget baseline |
 | `s3dis_partition_area5` | `grid_partition` | param_count_M | 0.000 | n/a | non-learned baseline |
 
-Job 96d9077e-6f8 expanded the compact sparse-convolution EZ-SP partition path to eight held-out Area 5 rooms and 32,768 sampled points. EZ-SP scored 77.13 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same 430 superpoints per room and scored with the same oracle majority-label evaluator, reached 68.23 mIoU. This supports `core_claim_plus` for the compact partition-stage reproduction, while remaining below the paper's full-scale partition results.
+Job 3d5638d1-d78 expanded the compact sparse-convolution EZ-SP partition path to a denser eight-room Area 5 setting with 65,536 sampled points. EZ-SP scored 84.92 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same superpoint count per room and scored with the same oracle majority-label evaluator, reached 77.83 mIoU. This supports `core_claim_plus` for the compact partition-stage reproduction, while remaining below the paper's full-scale partition results.
 
 `reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
@@ -62,6 +62,8 @@ Job 96d9077e-6f8 expanded the compact sparse-convolution EZ-SP partition path to
 **Job a4187679-ed0 result**: The compact EZ-SP run scored 78.64 oracle mIoU against 72.58 for a matched-budget spatial grid baseline, both on four held-out Area 5 rooms. This reaches `core_claim` for the compact partition-quality setting.
 **Job 96d9077e-6f8 result**: The broader eight-room compact comparison scored EZ-SP at 77.13 oracle mIoU and the matched-budget grid baseline at 68.23 mIoU. This verifies `core_claim` for the compact partition-quality reproduction.
 **Audit finding (current turn)**: The previously staged broader run was too large for a practical next iteration and the visible artifacts still came from the eight-room 4096-point setting. `scripts/run.sh` has been retargeted to a feasible denser-point follow-up: the same eight held-out Area 5 rooms at 8192 sampled points per room with a matched grid baseline target of 860 superpoints.
+**Job 3d5638d1-d78 result**: The denser eight-room compact comparison completed in about six minutes and improved EZ-SP to 84.92 oracle mIoU against 77.83 for the matched grid baseline. This restores `core_claim_plus`.
+**Current submission**: Broaden the denser compact comparison to 16 held-out Area 5 rooms at 8192 sampled points per room.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.
