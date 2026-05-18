@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run compact EZ-SP sparse-convolution partition reproduction on S3DIS Area 5: train transition embeddings, apply contour-prior greedy merging, and write scoring/scores.json."
+notes: "Retry compact EZ-SP sparse-convolution partition reproduction after removing runtime setup-wrapper sourcing from scripts/run.sh."

@@ -4,12 +4,7 @@ set -euo pipefail
 cd /home/user
 
 echo "===== SETUP PHASE (started at $(date)) ====="
-if [ -f /home/user/environment/.setup_wrapper.sh ]; then
-    source /home/user/environment/.setup_wrapper.sh
-else
-    echo "ERROR: setup wrapper not found" >&2
-    exit 1
-fi
+echo "Using scheduler-built container overlay; runtime job will not run pip/setup."
 
 if command -v nvcc >/dev/null 2>&1; then
     export CUDA_HOME="$(dirname "$(dirname "$(command -v nvcc)")")"

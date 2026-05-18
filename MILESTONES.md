@@ -12,5 +12,9 @@
 - Audited the compact path and found the transition embedding MLP was too weak a match to the paper's sparse CNN backbone.
 - Replaced it with a three-layer active-voxel sparse convolutional transition network and updated the partition-quality job for a scored GPU smoke run.
 
+### [2026-05-18 03:35] - none
+- Job 7b9e806d-f06 failed before training because the generated setup wrapper referenced an unset `UV_CACHE_DIR` under `set -u`.
+- Patched `scripts/run.sh` to rely on the scheduler-built setup overlay and avoid running package setup on the compute node.
+
 ## Stop Justification
 - Not stopped. Next action is a submitted compute job.
