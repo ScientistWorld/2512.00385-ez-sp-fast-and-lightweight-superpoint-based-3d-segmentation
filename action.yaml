@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Validate the compact EZ-SP partition run with the paper's lambda=0.02 contour-prior merge setting and a dynamically matched grid baseline."
+notes: "Cleanly regenerate EZ-SP and matched grid baseline scores with the paper's lambda=0.02 merge setting, after adding run provenance to partition_stats.json."

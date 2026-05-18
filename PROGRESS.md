@@ -69,7 +69,8 @@ Job be1d15d2-a16 restored the validated zero-weight compact merge setting on the
 **Job be1d15d2-a16 result**: Re-running the validated `--reg 0.0` setting restored and slightly improved the broad result to 83.27 oracle mIoU against 76.38 for the matched grid baseline. This is the final scored artifact.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
-**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`. The next run uses the paper's `lambda=0.02` merge regularization and dynamically matches the grid baseline to the resulting superpoint count.
+**Audit finding (current continuation)**: The visible `scores.json` still reflects the earlier zero-regularization compact run, so it cannot be used to claim the paper-faithful contour-prior setting. `method/ezsp_lite/run_partition.py` now writes the exact seed, epoch count, point budget, regularization weight, minimum component size, and merge-iteration cap into `partition_stats.json`; `scripts/run.sh` also removes stale prediction folders before generating a fresh EZ-SP and matched grid-baseline comparison.
+**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`. The next run uses the paper's `lambda=0.02` merge regularization, dynamically matches the grid baseline to the resulting superpoint count, and regenerates `scoring/scores.json` from fresh artifacts.
 
 ## Deviations from Paper
 

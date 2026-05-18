@@ -39,7 +39,9 @@ echo "S3DIS raw areas available: $(find /home/user/data/s3dis/raw -maxdepth 1 -t
 
 echo "===== RUN EZ-SP PARTITION REPRODUCTION (started at $(date)) ====="
 export PYTHONPATH="/home/user:${PYTHONPATH:-}"
-mkdir -p /home/user/checkpoints /home/user/logs /home/user/predictions/ezsp_partition_area5
+mkdir -p /home/user/checkpoints /home/user/logs
+rm -rf /home/user/predictions/ezsp_partition_area5 /home/user/predictions/grid_partition_area5
+mkdir -p /home/user/predictions/ezsp_partition_area5
 
 python3 /home/user/method/ezsp_lite/run_partition.py \
     --data-root /home/user/data/s3dis \
