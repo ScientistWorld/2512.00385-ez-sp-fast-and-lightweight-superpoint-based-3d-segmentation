@@ -1,7 +1,6 @@
-# This iteration submits the train/test split evaluation job.
-# Once action is set, stop and let the scheduler run scripts/run.sh.
-action: submit
+# Train/test split evaluation is complete.
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run CPU post-hoc evaluate_train.sh and evaluate_test.sh on existing final prediction artifacts; populate scores_train/test."
+notes: "Deterministic label-stratified point split; 8 train metrics, 8 test metrics; ezsp train/test mIoU 83.25/83.29 and grid 77.22/77.58; no nulls, method sets match."

@@ -2,8 +2,10 @@
 """Visible train-slice evaluator for segmentation prediction artifacts.
 
 This evaluator is method-agnostic: it reads predictions already written by a
-method and scores a deterministic, label-stratified half of those outputs. It
-does not import from method/ or from eval/test/.
+method in an output directory such as predictions/<method>,
+outputs/<method>, or checkpoints/<method>/predictions, then scores a
+deterministic, label-stratified half of those outputs. It does not import from
+method/ or from eval/test/.
 """
 
 import argparse
