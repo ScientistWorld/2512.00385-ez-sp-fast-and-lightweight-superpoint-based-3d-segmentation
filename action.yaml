@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
+gpus: 0
+test: false
 milestone: none
-notes: "Retry after setup timed out rebuilding FRNN/TorchSparse from source. setup.sh now installs cached local extension wheels from the scheduler uv cache when present, then run.sh smoke-tests official EZ-SP mini partition training."
+notes: "System stopped the paper after 10 consecutive container/setup failures. No method run completed, so the highest valid milestone remains none."
