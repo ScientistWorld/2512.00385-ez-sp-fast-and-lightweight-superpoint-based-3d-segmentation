@@ -40,7 +40,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Milestones
 - [x] `method_runs` — compact sparse-convolution EZ-SP partition job completed end-to-end
-- [ ] `core_claim` — PENDING paper-faithful `lambda=0.02` validation
+- [ ] `core_claim` — PENDING raw-CNN-feature `lambda=0.02` validation
 - [ ] `core_claim_plus` — PENDING
 - [ ] `secondary_claims` — PENDING
 - [ ] `majority` — PENDING

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Cleanly regenerate EZ-SP and matched grid baseline scores with the paper's lambda=0.02 merge setting, after adding run provenance to partition_stats.json."
+notes: "Rerun the compact EZ-SP partition with raw CNN features, paper lambda=0.02, convergence-style merging, and a dynamically matched grid baseline."

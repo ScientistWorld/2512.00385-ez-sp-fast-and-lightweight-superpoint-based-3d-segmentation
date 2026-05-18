@@ -54,6 +54,7 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --voxel-size 0.03 \
     --reg 0.02 \
     --min-size 5 \
+    --max-iterations -1 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 
 echo "===== EVALUATE (started at $(date)) ====="

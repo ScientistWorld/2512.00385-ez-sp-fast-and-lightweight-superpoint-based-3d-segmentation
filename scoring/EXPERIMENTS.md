@@ -3,15 +3,14 @@
 Completed score experiments:
 
 - `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  83.27 oracle mIoU with 0.062M transition-network parameters across 16
+  51.33 oracle mIoU with 0.062M transition-network parameters across 16
   held-out Area 5 rooms sampled at 8192 points per room. The matched-budget
-  `grid_partition` baseline scored 76.38 oracle mIoU with about the same
-  number of superpoints per room,
-  supporting the compact partition-quality claim under the lightweight
-  model-size constraint on a broader held-out subset. A small positive
-  contour-prior merge weight was also tested and degraded the score to 80.52
-  mIoU, so the final artifact uses the stronger zero-weight compact merge
-  configuration for this scaled setting.
+  `grid_partition` baseline scored 29.52 oracle mIoU with about the same
+  number of superpoints per room. This validates that learned transition
+  embeddings outperform a same-scale spatial tessellation, but the current
+  scored artifact used an extra embedding normalization not present in the
+  official EZ-SP transform. The next run removes that normalization while
+  keeping the paper's `lambda=0.02` contour-prior setting.
 
 `s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic

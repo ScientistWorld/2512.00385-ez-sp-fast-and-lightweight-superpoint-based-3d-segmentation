@@ -14,5 +14,10 @@
 - Added run provenance fields to `partition_stats.json` and configured the next job to delete stale prediction folders before rerunning the paper's `lambda=0.02` merge setting.
 - Structural validation and syntax checks pass; submitting a clean GPU test job to regenerate method and matched-baseline scores.
 
+### [2026-05-18 05:13] - method_runs
+- Job `a9cc934f-d51` completed with the paper's `lambda=0.02` setting and regenerated fresh artifacts.
+- The normalized-feature compact path scored 51.33 oracle mIoU versus 29.52 for a dynamically matched grid baseline, showing a learned-partition advantage but far below the earlier broad compact run.
+- Audit of the official EZ-SP transform found no L2 normalization before contour-prior partitioning, so the compact path now uses raw CNN features and will rerun the paper regularization with convergence-style merging.
+
 ## Stop Justification
 - Not stopping: next submitted job tests the paper's contour-prior regularization setting.

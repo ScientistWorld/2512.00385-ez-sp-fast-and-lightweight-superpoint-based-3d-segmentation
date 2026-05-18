@@ -188,7 +188,8 @@ def contour_prior_partition(
     max_iterations: int = 20,
 ) -> np.ndarray:
     comp = np.arange(emb.shape[0], dtype=np.int64)
-    for _ in range(max_iterations):
+    iteration_cap = 1000 if max_iterations <= 0 else max_iterations
+    for _ in range(iteration_cap):
         comp = relabel(comp)
         n_comp = int(comp.max()) + 1
         sizes = np.bincount(comp, minlength=n_comp).astype(np.float32)
@@ -277,7 +278,10 @@ def run(args: argparse.Namespace) -> None:
             room = load_room(room_dir, max_points=args.eval_points, seed=args.seed + 1000 + i)
             feats = torch.from_numpy(normalize_features(room.xyz, room.rgb)).to(device)
             xyz_t = torch.from_numpy(room.xyz).to(device)
-            emb = F.normalize(model(feats, xyz_t), dim=1).cpu().numpy()
+            # The official EZ-SP transform partitions the raw CNN features.
+            # L2-normalizing here changes the scale of the contour-prior
+            # energy and makes the paper's lambda=0.02 overly aggressive.
+            emb = model(feats, xyz_t).cpu().numpy()
             edges = knn_edges(xyz_t, k=8).cpu().numpy()
             super_index = contour_prior_partition(
                 emb,
@@ -311,6 +315,7 @@ def run(args: argparse.Namespace) -> None:
                 "epochs": args.epochs,
                 "learning_rate": args.lr,
                 "voxel_size": args.voxel_size,
+                "partition_embedding": "raw_cnn_features",
                 "regularization": args.reg,
                 "min_size": args.min_size,
                 "max_iterations": args.max_iterations,
