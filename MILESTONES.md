@@ -24,4 +24,4 @@
 
 ### [2026-05-18 00:02] - none
 - Diagnosed setup failure after CUDA install: the setup overlay did not include `method/models/FRNN`.
-- Restored `%files` using workspace-root-relative source paths so FRNN and TorchSparse are present for setup-time extension builds.
+- Restored `%files`; after the scheduler still failed to resolve relative paths from its generated build directory, switched those entries to the absolute host workspace paths shown in the build log.

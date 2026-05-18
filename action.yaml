@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after setup overlay lacked method/models/FRNN. container.def now copies FRNN and TorchSparse with workspace-root-relative %files paths, then setup.sh compiles them and run.sh smoke-tests official EZ-SP mini partition training."
+notes: "Retry after %files relative paths were resolved from the scheduler build directory. container.def now copies FRNN and TorchSparse from absolute host workspace paths, then setup.sh compiles them and run.sh smoke-tests official EZ-SP mini partition training."

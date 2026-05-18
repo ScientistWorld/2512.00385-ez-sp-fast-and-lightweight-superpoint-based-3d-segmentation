@@ -40,8 +40,8 @@ From: ubuntu:22.04
     echo "Container setup complete."
 
 %files
-    method/models/FRNN /home/user/method/models/FRNN
-    method/models/torchsparse /home/user/method/models/torchsparse
+    /home/user/scratch/AgentWorkspaces/workspaces/2512.00385/method/models/FRNN /home/user/method/models/FRNN
+    /home/user/scratch/AgentWorkspaces/workspaces/2512.00385/method/models/torchsparse /home/user/method/models/torchsparse
 
 %environment
     export HOME=/root
