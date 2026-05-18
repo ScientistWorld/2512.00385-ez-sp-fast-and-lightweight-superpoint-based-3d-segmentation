@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -32,5 +32,9 @@
 - Job a4187679-ed0 reran the compact EZ-SP partition method and scored 78.64 oracle mIoU with 0.062M parameters on four held-out S3DIS Area 5 rooms.
 - The matched-budget spatial grid baseline used approximately the same 430 superpoints per room and scored 72.58 oracle mIoU, so the learned transition embedding plus contour-prior partition supports the paper's core lightweight-superpoint claim in the compact setting.
 
+### [2026-05-18 05:05] - core_claim_plus
+- Job 96d9077e-6f8 expanded the compact partition comparison to eight held-out S3DIS Area 5 rooms and 32,768 sampled points.
+- EZ-SP scored 77.13 oracle mIoU with 0.062M parameters, while the matched-budget spatial grid baseline scored 68.23 mIoU, preserving the method advantage on a broader held-out subset.
+
 ## Stop Justification
-- Not stopped. Next action expands the same compact claim to eight held-out Area 5 rooms.
+- Stopping at `core_claim_plus`: the compact implementation reproduces the paper's transition-loss sparse-convolution partition method and demonstrates the lightweight-superpoint claim on multiple held-out S3DIS Area 5 subsets. Full semantic SPT training and multi-dataset reproduction remain larger secondary targets.

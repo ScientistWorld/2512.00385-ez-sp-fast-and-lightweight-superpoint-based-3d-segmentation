@@ -3,10 +3,11 @@
 Completed score experiments:
 
 - `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  78.64 oracle mIoU with 0.062M transition-network parameters. The
-  matched-budget `grid_partition` baseline scored 72.58 oracle mIoU with about
-  the same number of superpoints per room, supporting the core compact
-  partition-quality claim under the lightweight model-size constraint.
+  77.13 oracle mIoU with 0.062M transition-network parameters across eight
+  held-out Area 5 rooms. The matched-budget `grid_partition` baseline scored
+  68.23 oracle mIoU with about the same number of superpoints per room,
+  supporting the compact partition-quality claim under the lightweight
+  model-size constraint on a broader held-out subset.
 
 `s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic
@@ -22,6 +23,6 @@ grid tuned to approximately the same number of superpoints per room. It uses
 the same oracle majority-label scoring protocol and provides a non-learned
 same-scale comparison for compact reproduction runs.
 
-The next expected scored entry is `s3dis_area5`, which tests held-out indoor
-3D semantic segmentation quality while preserving the lightweight model-size
-constraint.
+The next optional scored entry would be `s3dis_area5`, which tests held-out
+indoor 3D semantic segmentation quality while preserving the lightweight
+model-size constraint.
