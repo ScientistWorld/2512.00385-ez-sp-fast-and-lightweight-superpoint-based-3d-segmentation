@@ -50,7 +50,7 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --eval-points 8192 \
     --epochs 24 \
     --voxel-size 0.03 \
-    --reg 0.0 \
+    --reg 0.02 \
     --min-size 5 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 
@@ -63,7 +63,17 @@ bash /home/user/scripts/evaluate.sh ezsp \
     --param-count-M 0.062
 
 echo "===== GRID PARTITION BASELINE (started at $(date)) ====="
-EVAL_ROOMS=16 EVAL_POINTS=8192 TARGET_SUPERPOINTS=860 \
+TARGET_SUPERPOINTS="$(python3 - <<'PY'
+import json
+from pathlib import Path
+
+stats = json.loads(Path("/home/user/predictions/ezsp_partition_area5/partition_stats.json").read_text())
+counts = [room["superpoints"] for room in stats["room_stats"]]
+print(max(1, round(sum(counts) / len(counts))))
+PY
+)"
+echo "Matched grid baseline target superpoints per room: ${TARGET_SUPERPOINTS}"
+EVAL_ROOMS=16 EVAL_POINTS=8192 TARGET_SUPERPOINTS="$TARGET_SUPERPOINTS" \
     bash /home/user/scripts/baseline.sh grid_partition
 
 echo "===== DONE (finished at $(date)) ====="

@@ -18,12 +18,12 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 83.27 | 93.9 | compact core claim plus |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 83.27 | 93.9 | zero-regularization compact run |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
 | `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 76.38 | n/a | same-budget baseline |
 | `s3dis_partition_area5` | `grid_partition` | param_count_M | 0.000 | n/a | non-learned baseline |
 
-Job be1d15d2-a16 restored the validated zero-weight compact merge setting on the denser 16-room Area 5 evaluation with 131,072 sampled points. EZ-SP scored 83.27 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same superpoint count per room and scored with the same oracle majority-label evaluator, reached 76.38 mIoU. This is the strongest broad compact partition-stage reproduction result and supports `core_claim_plus`, while remaining below the paper's full-scale partition result.
+Job be1d15d2-a16 restored the validated zero-weight compact merge setting on the denser 16-room Area 5 evaluation with 131,072 sampled points. EZ-SP scored 83.27 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same superpoint count per room and scored with the same oracle majority-label evaluator, reached 76.38 mIoU. This is the strongest broad compact partition-stage result, but the next submitted job restores the paper's `lambda=0.02` contour-prior regularization before claiming `core_claim`.
 
 `reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
@@ -69,7 +69,7 @@ Job be1d15d2-a16 restored the validated zero-weight compact merge setting on the
 **Job be1d15d2-a16 result**: Re-running the validated `--reg 0.0` setting restored and slightly improved the broad result to 83.27 oracle mIoU against 76.38 for the matched grid baseline. This is the final scored artifact.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
-**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.
+**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`. The next run uses the paper's `lambda=0.02` merge regularization and dynamically matches the grid baseline to the resulting superpoint count.
 
 ## Deviations from Paper
 

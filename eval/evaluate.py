@@ -597,6 +597,16 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--inference-time-s",
+        type=float,
+        default=None,
+        dest="inference_time_s",
+        help=(
+            "Optional end-to-end inference time in GPU-seconds. Only include "
+            "when measured under the same protocol as the submitted artifact."
+        ),
+    )
+    parser.add_argument(
         "--verbose", "-v",
         action="store_true",
         help="Enable verbose logging",
@@ -693,6 +703,8 @@ def main(argv: List[str] = None) -> Dict:
         metrics["param_count_M"] = round(float(args.param_count_M), 4)
     if args.throughput_Mpts is not None:
         metrics["throughput_Mpts"] = round(float(args.throughput_Mpts), 4)
+    if args.inference_time_s is not None:
+        metrics["inference_time_s"] = round(float(args.inference_time_s), 4)
 
     log.info(f"Computed metrics: {metrics}")
 
