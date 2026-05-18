@@ -222,3 +222,6 @@ python_wheels/
 *.bundle
 *.bundle.lock
 core.[0-9]*
+
+# Auto-added by swarm
+data/downloads/
