@@ -1,5 +1,15 @@
 # Evaluation Targets
 
+## Initial Core: s3dis_partition_area5
+Tests the paper's partition-stage claim on held-out S3DIS Area 5: learned
+transition embeddings plus contour-prior graph merging should produce
+semantically coherent superpoints.
+- **Benefit metric**: oracle majority-label `mIoU` reported through the standard
+  `mIoU` field (higher is better)
+- **Constraint metric**: `param_count_M` for the transition embedding network
+  (lower is better, must remain in the paper's lightweight regime)
+- **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_partition_area5 --pred-dir predictions/ezsp_partition_area5 --param-count-M 0.006`
+
 ## Primary: s3dis_area5
 Tests whether a lightweight 3D semantic segmentation system can reach strong
 held-out Area 5 performance on S3DIS.

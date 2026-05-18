@@ -1,7 +1,10 @@
 #!/bin/bash
 # Python setup for the EZ-SP reproduction.
-# Installs Python dependencies and compiles the official FRNN / TorchSparse
-# extensions against the CUDA toolkit provided by environment/container.def.
+#
+# Default mode installs the lightweight dependencies needed for the compact
+# EZ-SP partition reproduction in method/ezsp_lite. Set
+# EZSP_SETUP_MODE=full to also build the official Superpoint Transformer CUDA
+# extension stack once there is enough setup time budget.
 
 set -euo pipefail
 
@@ -51,6 +54,19 @@ if not torch.__version__.startswith("2.2.0"):
 if torch.version.cuda != "12.1":
     sys.exit(f"[setup] ERROR: expected PyTorch CUDA 12.1 wheel, got {torch.version.cuda}")
 PY
+
+uv pip install --system h5py
+
+if [ "${EZSP_SETUP_MODE:-lite}" != "full" ]; then
+    echo "[setup] Lite dependency mode complete at $(date)"
+    python3 -c "import numpy; print('numpy:', numpy.__version__)"
+    python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())"
+    python3 -c "import h5py; print('h5py:', h5py.__version__)"
+    if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+        return 0
+    fi
+    exit 0
+fi
 
 uv pip install --system \
     pyg_lib torch_scatter torch_sparse torch_cluster \

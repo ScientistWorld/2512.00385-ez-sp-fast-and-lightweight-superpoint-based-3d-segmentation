@@ -1,9 +1,13 @@
 # Experiment Overview
 
-No reproduced score experiments have completed yet. This file must be expanded
-with exact `scores.json` experiment keys as soon as a scored run writes
-`scoring/scores.json`.
+No reproduced score experiments have completed yet.
 
-The first expected scored entry is `s3dis_area5`, which tests held-out indoor
+The first submitted scored entry is `s3dis_partition_area5`. It checks whether
+the partition stage creates superpoints that mostly stay inside semantic
+regions on held-out S3DIS Area 5. The score is computed by assigning each
+superpoint its majority ground-truth class and measuring mIoU, so it isolates
+partition quality before the downstream semantic classifier.
+
+The next expected scored entry is `s3dis_area5`, which tests held-out indoor
 3D semantic segmentation quality while preserving the lightweight model-size
 constraint.

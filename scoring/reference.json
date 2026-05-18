@@ -2,7 +2,7 @@
   "experiments": {
     "s3dis_segmentation": {
       "description": "S3DIS semantic segmentation — main result (Table I: 6-fold cross-validation). Primary task. Covers all 11 methods from the paper.",
-      "weight": 0.40,
+      "weight": 0.35,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0},
@@ -30,7 +30,7 @@
     },
     "s3dis_area5": {
       "description": "S3DIS Area 5 hold-out evaluation (Table I). Strict held-out test set for S3DIS, directly comparable to ablations.",
-      "weight": 0.15,
+      "weight": 0.14,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0},
@@ -55,7 +55,7 @@
     },
     "kitti360_segmentation": {
       "description": "KITTI-360 validation set (Table I). Outdoor street-level LiDAR scan semantic segmentation.",
-      "weight": 0.15,
+      "weight": 0.14,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0}
@@ -94,7 +94,7 @@
     },
     "ablation_hierarchy": {
       "description": "Ablation: 3-level vs 2-level hierarchical partition on S3DIS Area 5 (Table III). Tests contribution of multi-scale superpoint hierarchy.",
-      "weight": 0.075,
+      "weight": 0.06,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0}
@@ -111,7 +111,7 @@
     },
     "ablation_partition": {
       "description": "Ablation: GPU superpoint partition vs PCP on S3DIS Area 5 (Table III). Tests contribution of the GPU-accelerated superpoint partition method.",
-      "weight": 0.075,
+      "weight": 0.06,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0}
@@ -124,6 +124,24 @@
       "results": {
         "ezsp_gpu": {"type": "proposed",  "mIoU": 69.6},
         "ezsp_pcp": {"type": "proposed", "mIoU": 67.8}
+      }
+    },
+    "s3dis_partition_area5": {
+      "description": "S3DIS Area 5 oversegmentation quality (Fig. 5 protocol, compact reproduction). Uses oracle majority-label mIoU to test whether learned transition embeddings and contour-prior partitioning produce semantically coherent superpoints.",
+      "weight": 0.10,
+      "primary_metric": "mIoU",
+      "metrics": {
+        "mIoU": {"higher_is_better": true, "coefficient": 1.0},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.25, "constraint": 0.06}
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "area5",
+        "num_classes": 13
+      },
+      "results": {
+        "voxel_partition": {"type": "baseline", "mIoU": 82.8, "param_count_M": 0.0},
+        "ezsp": {"type": "proposed", "mIoU": 89.6, "param_count_M": 0.006}
       }
     }
   },

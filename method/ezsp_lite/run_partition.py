@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Run a compact EZ-SP partition-quality reproduction.
+
+The implementation preserves the paper's core computation:
+1. learn point embeddings from raw point features with an edge transition loss,
+2. build an 8-nearest-neighbor graph,
+3. greedily merge graph components using the contour-prior gain from the paper,
+4. evaluate the resulting superpoints with oracle majority-label mIoU.
+
+The backbone is intentionally small for the first smoke/core experiment; the
+official TorchSparse/SPT code remains in method/superpoint_transformer for
+full-scale runs once the CUDA extension environment is stable.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+
+from data.s3dis_tools.s3dis import iter_room_dirs, load_room, normalize_features
+
+
+class PointEmbeddingNet(nn.Module):
+    def __init__(self, in_dim: int = 6, width: int = 32, out_dim: int = 32):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(in_dim, width),
+            nn.ReLU(inplace=True),
+            nn.Linear(width, width),
+            nn.ReLU(inplace=True),
+            nn.Linear(width, width),
+            nn.ReLU(inplace=True),
+            nn.Linear(width, out_dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+def knn_edges(xyz: torch.Tensor, k: int = 8) -> torch.Tensor:
+    dist = torch.cdist(xyz, xyz)
+    nn_idx = dist.topk(k + 1, largest=False).indices[:, 1:]
+    src = torch.arange(xyz.shape[0], device=xyz.device).repeat_interleave(k)
+    dst = nn_idx.reshape(-1)
+    edges = torch.stack([torch.cat([src, dst]), torch.cat([dst, src])], dim=0)
+    return torch.unique(edges, dim=1)
+
+
+def transition_loss(
+    emb: torch.Tensor,
+    labels: torch.Tensor,
+    edges: torch.Tensor,
+    rho_intra: float = 0.1,
+    tau: float = 1.0,
+) -> torch.Tensor:
+    src, dst = edges
+    same = labels[src] == labels[dst]
+    inter_idx = torch.nonzero(~same, as_tuple=False).flatten()
+    intra_idx = torch.nonzero(same, as_tuple=False).flatten()
+    if inter_idx.numel() == 0 or intra_idx.numel() == 0:
+        keep = torch.arange(edges.shape[1], device=edges.device)
+    else:
+        max_intra = max(1, int((rho_intra / max(1e-6, 1.0 - rho_intra)) * inter_idx.numel()))
+        if intra_idx.numel() > max_intra:
+            intra_idx = intra_idx[torch.randperm(intra_idx.numel(), device=edges.device)[:max_intra]]
+        keep = torch.cat([inter_idx, intra_idx])
+    d = torch.linalg.norm(emb[edges[0, keep]] - emb[edges[1, keep]], dim=1)
+    affinity = torch.exp(-d / tau).clamp(1e-6, 1 - 1e-6)
+    target_same = labels[edges[0, keep]] == labels[edges[1, keep]]
+    loss = torch.empty_like(affinity)
+    loss[target_same] = -torch.log(affinity[target_same])
+    loss[~target_same] = -torch.log(1 - affinity[~target_same])
+    return loss.mean()
+
+
+class DSU:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+
+    def find(self, x: int) -> int:
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a: int, b: int) -> None:
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[rb] = ra
+
+
+def relabel(ids: np.ndarray) -> np.ndarray:
+    _, inv = np.unique(ids, return_inverse=True)
+    return inv.astype(np.int64)
+
+
+def contour_prior_partition(
+    emb: np.ndarray,
+    xyz: np.ndarray,
+    edges: np.ndarray,
+    reg: float = 0.02,
+    min_size: int = 5,
+    max_iterations: int = 20,
+) -> np.ndarray:
+    comp = np.arange(emb.shape[0], dtype=np.int64)
+    weights = Counter((int(a), int(b)) for a, b in edges.T if int(a) != int(b))
+
+    for _ in range(max_iterations):
+        comp = relabel(comp)
+        n_comp = int(comp.max()) + 1
+        sizes = np.bincount(comp, minlength=n_comp).astype(np.float32)
+        sums = np.zeros((n_comp, emb.shape[1]), dtype=np.float32)
+        np.add.at(sums, comp, emb)
+        means = sums / np.maximum(sizes[:, None], 1)
+
+        boundary = defaultdict(float)
+        for a, b in edges.T:
+            ca, cb = int(comp[a]), int(comp[b])
+            if ca != cb:
+                key = (ca, cb) if ca < cb else (cb, ca)
+                boundary[key] += 1.0
+
+        best: dict[int, tuple[float, int]] = {}
+        for (ca, cb), w in boundary.items():
+            diff = means[ca] - means[cb]
+            penalty = (sizes[ca] * sizes[cb] / (sizes[ca] + sizes[cb])) * float(diff @ diff)
+            gain = -penalty + reg * w
+            for src, dst in ((ca, cb), (cb, ca)):
+                if sizes[src] < min_size or gain > 0:
+                    if src not in best or gain > best[src][0]:
+                        best[src] = (gain, dst)
+
+        if not best:
+            break
+
+        dsu = DSU(n_comp)
+        for src, (_, dst) in best.items():
+            dsu.union(src, dst)
+        new_comp = np.array([dsu.find(int(c)) for c in comp], dtype=np.int64)
+        if np.array_equal(relabel(new_comp), comp):
+            break
+        comp = relabel(new_comp)
+
+    return relabel(comp)
+
+
+def oracle_predictions(super_index: np.ndarray, labels: np.ndarray) -> np.ndarray:
+    pred = np.empty_like(labels)
+    for sid in np.unique(super_index):
+        mask = super_index == sid
+        majority = np.bincount(labels[mask], minlength=13).argmax()
+        pred[mask] = majority
+    return pred
+
+
+def run(args: argparse.Namespace) -> None:
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+
+    data_root = Path(args.data_root)
+    train_rooms = iter_room_dirs(data_root, [1, 2, 3, 4, 6])[: args.train_rooms]
+    eval_rooms = iter_room_dirs(data_root, [5])[: args.eval_rooms]
+    if not train_rooms or not eval_rooms:
+        raise SystemExit(f"S3DIS rooms not found under {data_root}/raw")
+
+    model = PointEmbeddingNet().to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-4)
+
+    model.train()
+    for epoch in range(args.epochs):
+        losses = []
+        for i, room_dir in enumerate(train_rooms):
+            room = load_room(room_dir, max_points=args.train_points, seed=args.seed + epoch * 100 + i)
+            feats = torch.from_numpy(normalize_features(room.xyz, room.rgb)).to(device)
+            xyz = torch.from_numpy(room.xyz).to(device)
+            labels = torch.from_numpy(room.labels).to(device)
+            edges = knn_edges(xyz, k=8)
+            opt.zero_grad(set_to_none=True)
+            emb = model(feats)
+            loss = transition_loss(emb, labels, edges, rho_intra=0.1)
+            loss.backward()
+            opt.step()
+            losses.append(float(loss.detach().cpu()))
+        print(f"epoch={epoch + 1} transition_loss={np.mean(losses):.4f}", flush=True)
+
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    all_pred, all_target = [], []
+    room_stats = []
+    model.eval()
+    with torch.no_grad():
+        for i, room_dir in enumerate(eval_rooms):
+            room = load_room(room_dir, max_points=args.eval_points, seed=args.seed + 1000 + i)
+            feats = torch.from_numpy(normalize_features(room.xyz, room.rgb)).to(device)
+            xyz_t = torch.from_numpy(room.xyz).to(device)
+            emb = F.normalize(model(feats), dim=1).cpu().numpy()
+            edges = knn_edges(xyz_t, k=8).cpu().numpy()
+            super_index = contour_prior_partition(
+                emb,
+                room.xyz,
+                edges,
+                reg=args.reg,
+                min_size=args.min_size,
+                max_iterations=args.max_iterations,
+            )
+            pred = oracle_predictions(super_index, room.labels)
+            all_pred.append(pred)
+            all_target.append(room.labels)
+            room_stats.append(
+                {
+                    "room_id": room.room_id,
+                    "points": int(room.labels.size),
+                    "superpoints": int(super_index.max() + 1),
+                }
+            )
+
+    pred = np.concatenate(all_pred)
+    target = np.concatenate(all_target)
+    np.save(out_dir / "pred.npy", pred)
+    np.save(out_dir / "target.npy", target)
+    with open(out_dir / "partition_stats.json", "w") as f:
+        json.dump(
+            {
+                "method": "ezsp_lite",
+                "train_rooms": [str(p) for p in train_rooms],
+                "eval_rooms": [str(p) for p in eval_rooms],
+                "room_stats": room_stats,
+            },
+            f,
+            indent=2,
+        )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser()
+    p.add_argument("--data-root", default="/home/user/data/s3dis")
+    p.add_argument("--output-dir", default="/home/user/predictions/ezsp_partition_area5")
+    p.add_argument("--train-rooms", type=int, default=8)
+    p.add_argument("--eval-rooms", type=int, default=3)
+    p.add_argument("--train-points", type=int, default=2048)
+    p.add_argument("--eval-points", type=int, default=4096)
+    p.add_argument("--epochs", type=int, default=8)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--reg", type=float, default=0.02)
+    p.add_argument("--min-size", type=int, default=5)
+    p.add_argument("--max-iterations", type=int, default=20)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--cpu", action="store_true")
+    return p
+
+
+if __name__ == "__main__":
+    run(build_parser().parse_args())

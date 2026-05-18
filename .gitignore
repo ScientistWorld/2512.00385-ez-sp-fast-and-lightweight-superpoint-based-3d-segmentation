@@ -29,7 +29,7 @@ checkpoints/
 # scratch by scripts/download.sh. Everything else under data/ IS tracked.
 data/downloads/*
 !data/downloads/.gitkeep
-data/s3dis
+/data/s3dis/
 
 # Container artifacts (multi-GB)
 environment/container.sif

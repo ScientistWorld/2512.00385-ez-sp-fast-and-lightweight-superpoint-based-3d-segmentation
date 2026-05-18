@@ -153,28 +153,38 @@ def load_predictions_hdf5(path: str) -> Tuple[np.ndarray, np.ndarray]:
     """
     import h5py
 
-    preds_list = []
-    targets_list = []
+    pred_by_level = {}
+    target_by_level = {}
 
     with h5py.File(path, "r") as f:
         # Navigate into the Data object structure
         def visit_items(name, obj):
             if not isinstance(obj, h5py.Dataset):
                 return
-            # Look for semantic_pred or y at any level
+            level = 0
+            for token in name.replace("[", "/").replace("]", "/").split("/"):
+                if token.isdigit():
+                    level = max(level, int(token))
             if "semantic_pred" in name:
-                preds_list.append(np.array(obj))
+                pred_by_level.setdefault(level, []).append(np.array(obj))
             elif name.endswith("/y") or name.endswith("/y_csr"):
-                targets_list.append(np.array(obj))
+                target_by_level.setdefault(level, []).append(np.array(obj))
 
         f.visititems(visit_items)
 
-    if not preds_list:
+    if not pred_by_level:
         raise ValueError(f"No 'semantic_pred' datasets found in {path}")
 
-    # Concatenate all levels; prefer level-1 (superpoint) predictions
-    preds = np.concatenate(preds_list)
-    targets = np.concatenate(targets_list) if targets_list else None
+    # Prefer the highest level for which prediction and target lengths match.
+    for level in sorted(pred_by_level, reverse=True):
+        preds = np.concatenate(pred_by_level[level])
+        targets = np.concatenate(target_by_level.get(level, [])) if level in target_by_level else None
+        if targets is None or preds.shape[0] == targets.shape[0]:
+            return preds, targets
+
+    level = max(pred_by_level)
+    preds = np.concatenate(pred_by_level[level])
+    targets = np.concatenate(target_by_level.get(level, [])) if level in target_by_level else None
     return preds, targets
 
 

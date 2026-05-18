@@ -31,7 +31,7 @@ cd /home/user
 # Defaults
 # --------------------------------------------------------------------------- #
 
-METHOD="${1:-ezsp}"
+METHOD=""
 PRED_DIR=""
 DATASET="S3DIS"
 SPLIT="test"
@@ -85,14 +85,18 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         *)
-            # First non-flag argument is the method name
-            if [[ -z "$METHOD" || "$METHOD" == "$1" ]]; then
+            # First non-flag argument is the method name.
+            if [[ -z "$METHOD" ]]; then
                 METHOD="$1"
+            else
+                EVAL_ARGS+=("$1")
             fi
             shift
             ;;
     esac
 done
+
+METHOD="${METHOD:-ezsp}"
 
 # --------------------------------------------------------------------------- #
 # Determine default prediction directory based on method name

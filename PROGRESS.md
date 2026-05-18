@@ -12,10 +12,11 @@
 - **Scoring docs**: TARGETS, CONSTRAINTS, EXPERIMENTS, and DIRECTION are populated; EXPERIMENTS intentionally lists no completed score experiment until `scores.json` exists.
 - **Container setup**: `container.def` now installs OS-level CUDA build tooling and sparsehash; `setup.sh` installs Python packages with `uv` and builds the official FRNN and TorchSparse extensions from `method/models/`.
 - **Evaluation separation**: `eval/evaluate.py` now uses a standalone confusion matrix and does not import from `method/`.
+- **Compact partition reproduction path**: `method/ezsp_lite/run_partition.py` implements the paper's transition-affinity loss and contour-prior greedy merge gain, writes point predictions/targets, and is wired into `scripts/run.sh` for a scored S3DIS Area 5 partition-quality job.
 
 ## Results
 
-**No reproduced scores yet** — prior jobs only checked the environment. The next submitted job is a GPU smoke run for the official EZ-SP S3DIS partition training path.
+**No reproduced scores yet** — prior jobs only checked the environment. The next submitted job trains the compact EZ-SP transition embedding model, runs contour-prior partitioning on held-out Area 5 rooms, and evaluates oracle superpoint mIoU as `s3dis_partition_area5`.
 
 ### What Was Planned
 
@@ -25,9 +26,9 @@
 
 ## Remaining
 
-1. Confirm the rebuilt environment installs/imports FRNN, TorchSparse, grid_graph, PyG, and torch_graph_components.
-2. Run the official EZ-SP partition model on mini S3DIS for one epoch with limited batches to reach `method_runs`.
-3. Scale to a fold-5 partition training/evaluation run and write `scoring/scores.json`.
+1. Run the submitted compact EZ-SP partition job and inspect `scoring/scores.json`.
+2. If the partition result is above the voxel/simple baseline, mark `core_claim` for the partition-stage claim; otherwise tune the same transition loss and merge parameters.
+3. Revisit the full official TorchSparse/SPT environment in `EZSP_SETUP_MODE=full` once the core partition path is confirmed.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
 5. Optionally train all 6 folds for full S3DIS evaluation.
 
@@ -48,10 +49,11 @@
 **Previous blocker (resolved in code)**: even after narrowing the CUDA architecture target, a setup overlay could still exceed 20 minutes because it rebuilt FRNN and TorchSparse from source. `setup.sh` now discovers the wheels produced by earlier successful extension builds in the scheduler uv cache and installs them directly, falling back to source builds only if cached wheels are absent.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
+**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.
 
 ## Deviations from Paper
 
-No deviations from paper method were made — implementation follows the paper's approach exactly.
+The compact `ezsp_lite` path preserves the paper's transition-loss training objective and contour-prior greedy partition algorithm, but uses a small point MLP instead of the paper's TorchSparse sparse CNN backbone for the first smoke/core partition experiment. The official TorchSparse implementation remains in `method/superpoint_transformer/` for later full-scale runs once extension setup is stable.
 
 **Paper's setup**: S3DIS/KITTI-360/DALES datasets, CUDA GPU, PyTorch 2.2, torchsparse, torch-geometric, FRNN, torch-graph-components
 **Our planned setup**: Identical to paper's setup

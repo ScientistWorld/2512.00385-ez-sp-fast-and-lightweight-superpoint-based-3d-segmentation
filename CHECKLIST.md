@@ -19,6 +19,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Code
 - [x] Evaluation code in `eval/evaluate.py`
 - [x] Method codebase in `method/superpoint_transformer/` (cloned from GitHub)
+- [x] Compact partition reproduction in `method/ezsp_lite/`
 - [ ] Baseline implementation in `baseline/` (planned after method smoke)
 
 ## Scripts
