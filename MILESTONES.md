@@ -8,5 +8,9 @@
 - Read the EZ-SP paper and identified the core reproducible computation: semantic-transition embedding loss plus contour-prior greedy graph merging.
 - Added a compact EZ-SP partition-quality reproduction path for S3DIS Area 5 and prepared a GPU test job to run it and write `scoring/scores.json`.
 
+### [2026-05-18 03:05] - none
+- Audited the compact path and found the transition embedding MLP was too weak a match to the paper's sparse CNN backbone.
+- Replaced it with a three-layer active-voxel sparse convolutional transition network and updated the partition-quality job for a scored GPU smoke run.
+
 ## Stop Justification
 - Not stopped. Next action is a submitted compute job.

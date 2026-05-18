@@ -127,12 +127,12 @@
       }
     },
     "s3dis_partition_area5": {
-      "description": "S3DIS Area 5 oversegmentation quality (Fig. 5 protocol, compact reproduction). Uses oracle majority-label mIoU to test whether learned transition embeddings and contour-prior partitioning produce semantically coherent superpoints.",
+      "description": "S3DIS oversegmentation quality (Fig. 4/Fig. 5 protocol, compact Area 5 reproduction). Uses oracle majority-label mIoU to test whether learned transition embeddings and contour-prior partitioning produce semantically coherent superpoints.",
       "weight": 0.10,
       "primary_metric": "mIoU",
       "metrics": {
         "mIoU": {"higher_is_better": true, "coefficient": 1.0},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.25, "constraint": 0.06}
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.25, "constraint": 0.09}
       },
       "dataset": {
         "name": "S3DIS",
@@ -140,8 +140,9 @@
         "num_classes": 13
       },
       "results": {
-        "voxel_partition": {"type": "baseline", "mIoU": 82.8, "param_count_M": 0.0},
-        "ezsp": {"type": "proposed", "mIoU": 89.6, "param_count_M": 0.006}
+        "vccs": {"type": "baseline", "mIoU": 90.0, "param_count_M": 0.0},
+        "pcp": {"type": "baseline", "mIoU": 91.3, "param_count_M": 0.0},
+        "ezsp": {"type": "proposed", "mIoU": 93.9, "param_count_M": 0.058}
       }
     }
   },

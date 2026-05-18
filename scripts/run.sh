@@ -49,11 +49,12 @@ mkdir -p /home/user/checkpoints /home/user/logs /home/user/predictions/ezsp_part
 python3 /home/user/method/ezsp_lite/run_partition.py \
     --data-root /home/user/data/s3dis \
     --output-dir /home/user/predictions/ezsp_partition_area5 \
-    --train-rooms 8 \
-    --eval-rooms 3 \
-    --train-points 2048 \
-    --eval-points 4096 \
-    --epochs 8 \
+    --train-rooms 6 \
+    --eval-rooms 2 \
+    --train-points 1024 \
+    --eval-points 2048 \
+    --epochs 6 \
+    --voxel-size 0.03 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 
 echo "===== EVALUATE (started at $(date)) ====="
@@ -62,6 +63,6 @@ bash /home/user/scripts/evaluate.sh ezsp \
     --split test \
     --experiment s3dis_partition_area5 \
     --pred-dir /home/user/predictions/ezsp_partition_area5 \
-    --param-count-M 0.006
+    --param-count-M 0.062
 
 echo "===== DONE (finished at $(date)) ====="

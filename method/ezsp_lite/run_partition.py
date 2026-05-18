@@ -2,21 +2,21 @@
 """Run a compact EZ-SP partition-quality reproduction.
 
 The implementation preserves the paper's core computation:
-1. learn point embeddings from raw point features with an edge transition loss,
+1. learn point embeddings with a 3-layer sparse-convolution transition net,
 2. build an 8-nearest-neighbor graph,
 3. greedily merge graph components using the contour-prior gain from the paper,
 4. evaluate the resulting superpoints with oracle majority-label mIoU.
 
-The backbone is intentionally small for the first smoke/core experiment; the
-official TorchSparse/SPT code remains in method/superpoint_transformer for
-full-scale runs once the CUDA extension environment is stable.
+The official code uses TorchSparse.  This compact path keeps the same sparse
+active-voxel convolutional computation in pure PyTorch so the smoke/core
+experiment does not depend on compiling CUDA extensions.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -27,21 +27,84 @@ import torch.nn.functional as F
 from data.s3dis_tools.s3dis import iter_room_dirs, load_room, normalize_features
 
 
-class PointEmbeddingNet(nn.Module):
-    def __init__(self, in_dim: int = 6, width: int = 32, out_dim: int = 32):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(in_dim, width),
-            nn.ReLU(inplace=True),
-            nn.Linear(width, width),
-            nn.ReLU(inplace=True),
-            nn.Linear(width, width),
-            nn.ReLU(inplace=True),
-            nn.Linear(width, out_dim),
-        )
+class SparseSubmanifoldConv(nn.Module):
+    """Small active-site 3D sparse convolution.
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
+    The layer computes a 3x3x3 submanifold convolution over occupied voxels:
+    output features are produced only at input-active voxel coordinates, and
+    neighbor messages are gathered from active voxels in the same coordinate
+    set.  It is intentionally simple and CPU/Python-indexed, but the
+    computation matches the sparse convolutional transition backbone used by
+    EZ-SP more closely than a dense point MLP.
+    """
+
+    def __init__(self, in_dim: int, out_dim: int):
+        super().__init__()
+        self.offsets = [
+            (dx, dy, dz)
+            for dx in (-1, 0, 1)
+            for dy in (-1, 0, 1)
+            for dz in (-1, 0, 1)
+        ]
+        self.weights = nn.ModuleList(
+            [nn.Linear(in_dim, out_dim, bias=False) for _ in self.offsets]
+        )
+        self.bias = nn.Parameter(torch.zeros(out_dim))
+
+    def forward(self, coords: torch.Tensor, feats: torch.Tensor) -> torch.Tensor:
+        coords_cpu = coords.detach().cpu().tolist()
+        index = {tuple(c): i for i, c in enumerate(coords_cpu)}
+        out = feats.new_zeros((coords.shape[0], self.bias.numel()))
+
+        for offset, linear in zip(self.offsets, self.weights):
+            ox, oy, oz = offset
+            src_ids, dst_ids = [], []
+            for dst, (x, y, z) in enumerate(coords_cpu):
+                src = index.get((x + ox, y + oy, z + oz))
+                if src is not None:
+                    src_ids.append(src)
+                    dst_ids.append(dst)
+            if not src_ids:
+                continue
+            src_t = torch.as_tensor(src_ids, dtype=torch.long, device=feats.device)
+            dst_t = torch.as_tensor(dst_ids, dtype=torch.long, device=feats.device)
+            out.index_add_(0, dst_t, linear(feats[src_t]))
+
+        return out + self.bias
+
+
+class SparsePointEmbeddingNet(nn.Module):
+    """EZ-SP transition embedding backbone with three sparse conv layers."""
+
+    def __init__(
+        self,
+        in_dim: int = 6,
+        width: int = 32,
+        out_dim: int = 32,
+        voxel_size: float = 0.03,
+    ):
+        super().__init__()
+        self.voxel_size = voxel_size
+        self.conv1 = SparseSubmanifoldConv(in_dim, width)
+        self.conv2 = SparseSubmanifoldConv(width, width)
+        self.conv3 = SparseSubmanifoldConv(width, width)
+        self.head = nn.Linear(width, out_dim)
+
+    def forward(self, feats: torch.Tensor, xyz: torch.Tensor) -> torch.Tensor:
+        shifted = xyz - xyz.amin(dim=0, keepdim=True)
+        point_coords = torch.floor(shifted / self.voxel_size).to(torch.long)
+        coords, inverse = torch.unique(point_coords, dim=0, return_inverse=True)
+
+        voxel_feats = feats.new_zeros((coords.shape[0], feats.shape[1]))
+        voxel_feats.index_add_(0, inverse, feats)
+        counts = torch.bincount(inverse, minlength=coords.shape[0]).to(feats.device)
+        voxel_feats = voxel_feats / counts.clamp_min(1).unsqueeze(1)
+
+        x = F.relu(self.conv1(coords, voxel_feats), inplace=True)
+        x = F.relu(self.conv2(coords, x), inplace=True)
+        x = F.relu(self.conv3(coords, x), inplace=True)
+        voxel_emb = self.head(x)
+        return voxel_emb[inverse]
 
 
 def knn_edges(xyz: torch.Tensor, k: int = 8) -> torch.Tensor:
@@ -110,8 +173,6 @@ def contour_prior_partition(
     max_iterations: int = 20,
 ) -> np.ndarray:
     comp = np.arange(emb.shape[0], dtype=np.int64)
-    weights = Counter((int(a), int(b)) for a, b in edges.T if int(a) != int(b))
-
     for _ in range(max_iterations):
         comp = relabel(comp)
         n_comp = int(comp.max()) + 1
@@ -171,7 +232,7 @@ def run(args: argparse.Namespace) -> None:
     if not train_rooms or not eval_rooms:
         raise SystemExit(f"S3DIS rooms not found under {data_root}/raw")
 
-    model = PointEmbeddingNet().to(device)
+    model = SparsePointEmbeddingNet(voxel_size=args.voxel_size).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-4)
 
     model.train()
@@ -184,7 +245,7 @@ def run(args: argparse.Namespace) -> None:
             labels = torch.from_numpy(room.labels).to(device)
             edges = knn_edges(xyz, k=8)
             opt.zero_grad(set_to_none=True)
-            emb = model(feats)
+            emb = model(feats, xyz)
             loss = transition_loss(emb, labels, edges, rho_intra=0.1)
             loss.backward()
             opt.step()
@@ -201,7 +262,7 @@ def run(args: argparse.Namespace) -> None:
             room = load_room(room_dir, max_points=args.eval_points, seed=args.seed + 1000 + i)
             feats = torch.from_numpy(normalize_features(room.xyz, room.rgb)).to(device)
             xyz_t = torch.from_numpy(room.xyz).to(device)
-            emb = F.normalize(model(feats), dim=1).cpu().numpy()
+            emb = F.normalize(model(feats, xyz_t), dim=1).cpu().numpy()
             edges = knn_edges(xyz_t, k=8).cpu().numpy()
             super_index = contour_prior_partition(
                 emb,
@@ -230,6 +291,9 @@ def run(args: argparse.Namespace) -> None:
         json.dump(
             {
                 "method": "ezsp_lite",
+                "backbone": "3_layer_submanifold_sparse_conv",
+                "voxel_size": args.voxel_size,
+                "parameter_count": int(sum(p.numel() for p in model.parameters())),
                 "train_rooms": [str(p) for p in train_rooms],
                 "eval_rooms": [str(p) for p in eval_rooms],
                 "room_stats": room_stats,
@@ -249,6 +313,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--eval-points", type=int, default=4096)
     p.add_argument("--epochs", type=int, default=8)
     p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--voxel-size", type=float, default=0.03)
     p.add_argument("--reg", type=float, default=0.02)
     p.add_argument("--min-size", type=int, default=5)
     p.add_argument("--max-iterations", type=int, default=20)

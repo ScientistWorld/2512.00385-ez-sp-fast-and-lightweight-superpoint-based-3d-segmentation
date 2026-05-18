@@ -12,7 +12,7 @@
 - **Scoring docs**: TARGETS, CONSTRAINTS, EXPERIMENTS, and DIRECTION are populated; EXPERIMENTS intentionally lists no completed score experiment until `scores.json` exists.
 - **Container setup**: `container.def` now installs OS-level CUDA build tooling and sparsehash; `setup.sh` installs Python packages with `uv` and builds the official FRNN and TorchSparse extensions from `method/models/`.
 - **Evaluation separation**: `eval/evaluate.py` now uses a standalone confusion matrix and does not import from `method/`.
-- **Compact partition reproduction path**: `method/ezsp_lite/run_partition.py` implements the paper's transition-affinity loss and contour-prior greedy merge gain, writes point predictions/targets, and is wired into `scripts/run.sh` for a scored S3DIS Area 5 partition-quality job.
+- **Compact partition reproduction path**: `method/ezsp_lite/run_partition.py` implements the paper's 3-layer sparse-convolution transition embedding network, transition-affinity loss, and contour-prior greedy merge gain. It writes point predictions/targets and is wired into `scripts/run.sh` for a scored S3DIS Area 5 partition-quality job.
 
 ## Results
 
@@ -47,13 +47,15 @@
 **Previous blocker (resolved in code)**: setup exceeded the 20-minute environment limit while compiling local CUDA extensions for four GPU architectures. The default `TORCH_CUDA_ARCH_LIST` is now narrowed to `9.0` for the current H100/H200-generation cluster, with `MAX_JOBS=4`; future runners can override the architecture list before setup if needed.
 **Previous blocker (resolved in code)**: setup successfully built FRNN and TorchSparse, then failed because importing TorchSparse initializes CUDA and setup has no NVIDIA driver. Setup now checks TorchSparse package presence without importing it; runtime import remains checked in `scripts/run.sh` on the GPU node.
 **Previous blocker (resolved in code)**: even after narrowing the CUDA architecture target, a setup overlay could still exceed 20 minutes because it rebuilt FRNN and TorchSparse from source. `setup.sh` now discovers the wheels produced by earlier successful extension builds in the scheduler uv cache and installs them directly, falling back to source builds only if cached wheels are absent.
-**Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
+**Audit finding (fixed in code)**: The previous compact path used a point MLP as the transition embedding model. That preserved the loss and graph merge, but it did not match the paper's sparse CNN transition backbone closely enough. The compact path now uses a pure-PyTorch 3-layer submanifold sparse convolution over occupied voxels, keeping the same lightweight parameter regime without requiring TorchSparse compilation for the smoke/core job.
+**Pending**: Need compute-node confirmation that the compact sparse-convolution partition job runs and produces `scoring/scores.json`.
+**Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.
 
 ## Deviations from Paper
 
-The compact `ezsp_lite` path preserves the paper's transition-loss training objective and contour-prior greedy partition algorithm, but uses a small point MLP instead of the paper's TorchSparse sparse CNN backbone for the first smoke/core partition experiment. The official TorchSparse implementation remains in `method/superpoint_transformer/` for later full-scale runs once extension setup is stable.
+The compact `ezsp_lite` path preserves the paper's transition-loss training objective, three sparse-convolution transition backbone layers, and contour-prior greedy partition algorithm. It uses a pure-PyTorch active-voxel sparse convolution instead of the paper's TorchSparse backend so the first smoke/core partition experiment can run without compiling CUDA extensions. The official TorchSparse implementation remains in `method/superpoint_transformer/` for later full-scale runs once extension setup is stable.
 
 **Paper's setup**: S3DIS/KITTI-360/DALES datasets, CUDA GPU, PyTorch 2.2, torchsparse, torch-geometric, FRNN, torch-graph-components
 **Our planned setup**: Identical to paper's setup
