@@ -3,9 +3,9 @@
 Completed score experiments:
 
 - `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  42.83 oracle mIoU with 0.062M transition-network parameters. This confirms
-  the evaluation pathway works, but the run overmerged the sampled rooms and is
-  below the paper's partition-quality claim.
+  54.60 oracle mIoU with 0.062M transition-network parameters. This confirms
+  the evaluation pathway works, but the current compact run remains below the
+  paper's partition-quality claim.
 
 `s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic

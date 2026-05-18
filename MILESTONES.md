@@ -20,5 +20,9 @@
 - Job 8c997f30-003 trained the compact sparse-convolution transition network for 6 epochs, ran contour-prior partitioning on two held-out S3DIS Area 5 rooms, and wrote `scoring/scores.json`.
 - The run reached 42.83 oracle partition mIoU with 0.062M parameters, but it overmerged the rooms into only 34 total superpoints, so it does not support the core claim yet.
 
+### [2026-05-18 04:05] - method_runs
+- Job ddda7079-3a8 reran the compact partition experiment on four held-out Area 5 rooms and improved oracle partition mIoU to 54.60 with 0.062M parameters.
+- The run is still below the partition-quality baselines, so the next job balances training rooms across non-test areas and removes extra merge regularization.
+
 ## Stop Justification
 - Not stopped. Next action is a submitted compute job.

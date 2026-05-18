@@ -18,10 +18,10 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 42.83 | 93.9 | below baseline |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 54.60 | 93.9 | below baseline |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
 
-Job 8c997f30-003 confirms the compact sparse-convolution EZ-SP partition pipeline runs end-to-end and produces scored artifacts. It does not yet reproduce the core claim: the first run overmerged the two Area 5 rooms into only 34 superpoints over 4096 sampled points, which produced poor oracle mIoU.
+Job ddda7079-3a8 improved the compact sparse-convolution EZ-SP partition score to 54.60 oracle mIoU over 16,384 held-out Area 5 points. It remains below the core claim. The run used more realistic superpoint granularity than the first attempt (613 total superpoints), but training-room selection was biased toward early Area 1 rooms, so the next run balances rooms across Areas 1/2/3/4/6 and further reduces merge regularization.
 
 ### What Was Planned
 
@@ -31,7 +31,7 @@ Job 8c997f30-003 confirms the compact sparse-convolution EZ-SP partition pipelin
 
 ## Remaining
 
-1. Rerun the compact EZ-SP partition job with lower contour-prior merge regularization (`--reg 0.001`) and a larger train/eval sample to avoid overmerging.
+1. Rerun the compact EZ-SP partition job with balanced non-test training rooms and zero extra merge regularization (`--reg 0.0`) so the semantic transition embeddings, rather than a too-strong contour prior, control most merges.
 2. If the partition result is above the voxel/simple baseline, mark `core_claim` for the partition-stage claim; otherwise tune the same transition loss and merge parameters.
 3. Revisit the full official TorchSparse/SPT environment in `EZSP_SETUP_MODE=full` once the core partition path is confirmed.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
@@ -55,6 +55,7 @@ Job 8c997f30-003 confirms the compact sparse-convolution EZ-SP partition pipelin
 **Audit finding (fixed in code)**: The previous compact path used a point MLP as the transition embedding model. That preserved the loss and graph merge, but it did not match the paper's sparse CNN transition backbone closely enough. The compact path now uses a pure-PyTorch 3-layer submanifold sparse convolution over occupied voxels, keeping the same lightweight parameter regime without requiring TorchSparse compilation for the smoke/core job.
 **Job 7b9e806d-f06 failure (fixed in code)**: The run script sourced the generated setup wrapper under `set -u`; the wrapper referenced `UV_CACHE_DIR` before it was set, so the job failed before training. The scheduler already applies the setup overlay before `scripts/run.sh`, and compute jobs must not reinstall packages, so `scripts/run.sh` now skips runtime setup and only checks the installed environment.
 **Job 8c997f30-003 result**: The compact sparse-convolution partition job ran successfully and produced `scoring/scores.json`, but the default merge regularization was too high for the sampled compact setting and created too few superpoints.
+**Job ddda7079-3a8 result**: Lower merge regularization improved oracle partition mIoU to 54.60 over four Area 5 rooms, with 0.062M parameters, but the result is still below baseline. The next run fixes biased train-room selection and uses `--reg 0.0`.
 **Pending**: Need a tuned compact partition run that demonstrates high oracle superpoint mIoU under the lightweight parameter constraint.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.

@@ -27,6 +27,21 @@ import torch.nn.functional as F
 from data.s3dis_tools.s3dis import iter_room_dirs, load_room, normalize_features
 
 
+def balanced_room_subset(data_root: Path, areas: list[int], limit: int) -> list[Path]:
+    """Pick rooms round-robin across areas instead of taking one area prefix."""
+    by_area = [iter_room_dirs(data_root, [area]) for area in areas]
+    selected: list[Path] = []
+    cursor = 0
+    while len(selected) < limit and any(cursor < len(rooms) for rooms in by_area):
+        for rooms in by_area:
+            if cursor < len(rooms):
+                selected.append(rooms[cursor])
+                if len(selected) == limit:
+                    break
+        cursor += 1
+    return selected
+
+
 class SparseSubmanifoldConv(nn.Module):
     """Small active-site 3D sparse convolution.
 
@@ -227,7 +242,7 @@ def run(args: argparse.Namespace) -> None:
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
 
     data_root = Path(args.data_root)
-    train_rooms = iter_room_dirs(data_root, [1, 2, 3, 4, 6])[: args.train_rooms]
+    train_rooms = balanced_room_subset(data_root, [1, 2, 3, 4, 6], args.train_rooms)
     eval_rooms = iter_room_dirs(data_root, [5])[: args.eval_rooms]
     if not train_rooms or not eval_rooms:
         raise SystemExit(f"S3DIS rooms not found under {data_root}/raw")

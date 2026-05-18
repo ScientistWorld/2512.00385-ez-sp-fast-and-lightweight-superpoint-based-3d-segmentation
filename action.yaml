@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Tune compact EZ-SP partition run after successful method_runs: lower contour-prior merge regularization to reduce overmerging and rerun S3DIS Area 5 scoring."
+notes: "Retry compact EZ-SP partition with balanced non-test training rooms and zero extra merge regularization to improve oracle superpoint mIoU."

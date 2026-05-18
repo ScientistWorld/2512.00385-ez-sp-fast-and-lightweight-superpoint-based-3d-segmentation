@@ -50,7 +50,8 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --eval-points 4096 \
     --epochs 10 \
     --voxel-size 0.03 \
-    --reg 0.001 \
+    --reg 0.0 \
+    --min-size 5 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 
 echo "===== EVALUATE (started at $(date)) ====="
