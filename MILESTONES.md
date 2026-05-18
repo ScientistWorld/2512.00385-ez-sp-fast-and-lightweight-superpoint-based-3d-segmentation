@@ -37,3 +37,7 @@
 ### [2026-05-18 00:34] - none
 - Diagnosed setup failure during the torch sanity import: Python loaded a stale `/root/pypkgs/torch` source tree instead of the installed wheel.
 - Updated `setup.sh` to clear Python path overrides, run setup checks from `/tmp`, and remove that stale torch overlay when it would shadow the wheel.
+
+### [2026-05-18 01:03] - none
+- Diagnosed setup timeout after previous hard failures were fixed; the expensive step is local CUDA extension compilation.
+- Narrowed the default CUDA extension target to architecture `9.0` with bounded parallel build jobs so setup can finish within the scheduler's environment timeout.

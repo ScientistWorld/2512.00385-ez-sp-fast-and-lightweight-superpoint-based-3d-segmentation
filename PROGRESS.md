@@ -43,6 +43,7 @@
 **Previous blocker (resolved in code)**: extension builds picked up a user-site PyTorch CUDA 13.0 install instead of the intended system PyTorch 2.2.0 CUDA 12.1 wheel, causing a CUDA version mismatch with `nvcc`. `setup.sh` now sets `PYTHONNOUSERSITE=1` and verifies the active torch build before compiling extensions.
 **Previous blocker (resolved in code)**: `nvcc` attempted to write temporary compilation files under an unavailable host scratch path. `setup.sh` now sets `TMPDIR`, `TMP`, `TEMP`, and `CUDA_CACHE_PATH` to container-local `/tmp` paths before compiling FRNN and TorchSparse.
 **Previous blocker (resolved in code)**: setup imported a stale `/root/pypkgs/torch` source tree instead of the installed PyTorch wheel. `setup.sh` now clears Python path overrides, starts from `/tmp`, and removes only that stale torch overlay when it would shadow the wheel.
+**Previous blocker (resolved in code)**: setup exceeded the 20-minute environment limit while compiling local CUDA extensions for four GPU architectures. The default `TORCH_CUDA_ARCH_LIST` is now narrowed to `9.0` for the current H100/H200-generation cluster, with `MAX_JOBS=4`; future runners can override the architecture list before setup if needed.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 

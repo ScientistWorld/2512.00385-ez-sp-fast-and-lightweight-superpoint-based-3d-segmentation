@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after setup imported stale /root/pypkgs/torch instead of the installed PyTorch wheel. setup.sh now clears Python path overrides, starts from /tmp, removes that stale torch overlay when present, then run.sh smoke-tests official EZ-SP mini partition training."
+notes: "Retry after setup timed out compiling CUDA extensions for four architectures. setup.sh now defaults TORCH_CUDA_ARCH_LIST to 9.0 with MAX_JOBS=4, then run.sh smoke-tests official EZ-SP mini partition training."

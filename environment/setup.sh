@@ -84,8 +84,13 @@ else
 fi
 
 export FORCE_CUDA=1
-export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0;8.6;8.9;9.0}"
+# Keep setup inside the scheduler's 20-minute limit by compiling the local CUDA
+# extensions for the current cluster's H100/H200 generation by default. Future
+# runners can override this before setup if they need other GPU architectures.
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-9.0}"
+export MAX_JOBS="${MAX_JOBS:-4}"
 echo "[setup] CUDA_HOME=${CUDA_HOME}"
+echo "[setup] TORCH_CUDA_ARCH_LIST=${TORCH_CUDA_ARCH_LIST}"
 "${CUDA_HOME}/bin/nvcc" --version | grep release || true
 
 echo "[setup] Linking official dependencies into superpoint_transformer/src/dependencies..."
