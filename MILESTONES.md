@@ -24,5 +24,10 @@
 - EZ-SP scored 87.05 oracle mIoU on 16 held-out S3DIS Area 5 rooms with 0.062M parameters; a dynamically matched 832-superpoint grid baseline scored 76.45.
 - This restores the learned lightweight superpoint-partition claim on a broader compact held-out subset. The next job expands the same setting to all 68 Area 5 rooms.
 
+### [2026-05-18 05:47] - core_claim_plus
+- Job `d313f8e5-439` expanded the same raw-feature, `lambda=0.02` compact reproduction to all 68 S3DIS Area 5 rooms.
+- EZ-SP scored 83.27 oracle mIoU over 557,056 sampled points with a mean of 823 superpoints per room; the dynamically matched grid baseline scored 77.40.
+- The packaged environment now demonstrates the core learned-superpoint claim on the full held-out Area 5 room set available in the compact protocol.
+
 ## Stop Justification
-- Not stopping: next submitted job expands the restored paper-faithful compact run from 16 rooms to all 68 Area 5 rooms.
+- Stopping at `core_claim_plus`: the compact paper-faithful partition method runs end-to-end and beats a matched same-scale baseline on the full held-out Area 5 room set. Full semantic SPT training and cross-dataset segmentation are higher milestones but require a separate long-running official-stack track beyond this compact reproduction.

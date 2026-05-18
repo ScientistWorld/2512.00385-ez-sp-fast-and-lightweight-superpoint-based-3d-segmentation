@@ -4,6 +4,8 @@
 Tests the paper's partition-stage claim on held-out S3DIS Area 5: learned
 transition embeddings plus contour-prior graph merging should produce
 semantically coherent superpoints.
+- **Current compact protocol**: all 68 Area 5 rooms, sampled at 8192 points per
+  room, with the grid baseline matched to EZ-SP's mean superpoint count.
 - **Benefit metric**: oracle majority-label `mIoU` reported through the standard
   `mIoU` field (higher is better)
 - **Constraint metric**: `param_count_M` for the transition embedding network

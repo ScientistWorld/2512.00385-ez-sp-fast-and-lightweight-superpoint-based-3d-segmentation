@@ -18,14 +18,12 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 87.05 | 93.9 | raw-CNN-feature `lambda=0.02` compact run |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 83.27 | 93.9 | raw-CNN-feature `lambda=0.02` compact run |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
-| `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 76.45 | n/a | same-budget baseline |
+| `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 77.40 | n/a | same-budget baseline |
 | `s3dis_partition_area5` | `grid_partition` | param_count_M | 0.000 | n/a | non-learned baseline |
 
-Job 531aa673-818 regenerated the current scored artifact with raw CNN features and the paper's `lambda=0.02` contour-prior regularization on the denser 16-room Area 5 evaluation with 131,072 sampled points. EZ-SP scored 87.05 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to the same 832-superpoint-per-room budget and scored with the same oracle majority-label evaluator, reached 76.45 mIoU. This restores the paper-faithful compact partition claim and exceeds the earlier zero-regularization broad compact result.
-
-The next submitted job expands this same paper-faithful setting from 16 rooms to all 68 S3DIS Area 5 rooms.
+Job d313f8e5-439 regenerated the current scored artifact with raw CNN features and the paper's `lambda=0.02` contour-prior regularization on all 68 S3DIS Area 5 rooms, with 557,056 sampled points. EZ-SP scored 83.27 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to the same 823-superpoint-per-room budget and scored with the same oracle majority-label evaluator, reached 77.40 mIoU. This restores the paper-faithful compact partition claim on the full held-out Area 5 room set used by the compact protocol.
 
 `reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
@@ -72,10 +70,11 @@ The next submitted job expands this same paper-faithful setting from 16 rooms to
 **Job a9cc934f-d51 result**: The paper's `--reg 0.02` setting completed with fresh artifacts and run provenance, scoring 51.33 oracle mIoU against 29.52 for the dynamically matched 51-superpoint grid baseline. This validated a learned-partition advantage at the same superpoint budget, but it also showed that L2-normalizing embeddings before partition makes the paper regularizer too coarse in the compact path.
 **Audit finding (fixed in code)**: The official `GreedyContourPriorPartition` consumes raw CNN features as `data.x`; it does not L2-normalize the embedding before computing merge gains. The compact path now partitions raw CNN features and treats `--max-iterations <= 0` as convergence-style merging, matching the official `max_iterations: -1` configuration with a safety cap.
 **Job 531aa673-818 result**: The raw-feature `--reg 0.02` run scored 87.05 oracle mIoU against 76.45 for the dynamically matched 832-superpoint grid baseline across 16 held-out Area 5 rooms. This restores `core_claim_plus` for the compact partition-quality reproduction.
+**Job d313f8e5-439 result**: Expanding the same raw-feature `--reg 0.02` setting to all 68 Area 5 rooms scored 83.27 oracle mIoU against 77.40 for the dynamically matched 823-superpoint grid baseline. This is the final compact scored artifact.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Audit finding (current continuation)**: `method/ezsp_lite/run_partition.py` now writes the exact seed, epoch count, point budget, regularization weight, minimum component size, and merge-iteration cap into `partition_stats.json`; `scripts/run.sh` also removes stale prediction folders before generating a fresh EZ-SP and matched grid-baseline comparison.
-**Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`. The next run keeps raw CNN features, the paper's `lambda=0.02` merge regularization, and convergence-style merging, but expands evaluation to all 68 Area 5 rooms before dynamically matching the grid baseline.
+**Final job note**: The default setup path is lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`, but the submitted compact reproduction uses the pure-PyTorch sparse-convolution path and standard evaluator.
 
 ## Deviations from Paper
 
