@@ -37,4 +37,4 @@
 - EZ-SP scored 77.13 oracle mIoU with 0.062M parameters, while the matched-budget spatial grid baseline scored 68.23 mIoU, preserving the method advantage on a broader held-out subset.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the compact implementation reproduces the paper's transition-loss sparse-convolution partition method and demonstrates the lightweight-superpoint claim on multiple held-out S3DIS Area 5 subsets. Full semantic SPT training and multi-dataset reproduction remain larger secondary targets.
+- Completed at milestone `core_claim_plus`.
