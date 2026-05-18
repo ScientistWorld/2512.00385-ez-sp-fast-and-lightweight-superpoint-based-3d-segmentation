@@ -3,7 +3,7 @@
     "s3dis_partition_area5": {
       "results": {
         "ezsp": {
-          "mIoU": 54.6,
+          "mIoU": 78.63,
           "param_count_M": 0.062
         }
       }
@@ -28,7 +28,7 @@
       "verbose": false
     },
     "scoring": {
-      "overall_score": 0.0796,
+      "overall_score": 0.1036,
       "total_weight": 1.0,
       "experiments": {
         "s3dis_segmentation": {
@@ -59,11 +59,11 @@
           "status": "BELOW_BASELINE",
           "weight": 0.1,
           "primary_metric": "mIoU",
-          "proposed_value": 54.6,
+          "proposed_value": 78.63,
           "best_baseline_value": 91.3,
           "beat_best": false,
           "scores": {
-            "mIoU": 54.6,
+            "mIoU": 78.63,
             "param_count_M": 0.062
           }
         }
