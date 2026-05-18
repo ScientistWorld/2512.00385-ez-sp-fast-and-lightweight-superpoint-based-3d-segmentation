@@ -8,6 +8,7 @@ set -euo pipefail
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 export UV_NO_PROGRESS=1
+export PYTHONNOUSERSITE=1
 export PATH=/opt/uv/bin:$PATH
 
 echo "[setup] Starting at $(date)"
@@ -21,6 +22,17 @@ uv pip install --system \
     "numpy<2" \
     torch==2.2.0 torchvision==0.17.0 \
     --index-url https://download.pytorch.org/whl/cu121
+
+python3 - <<'PY'
+import sys
+import torch
+
+print("[setup] active torch:", torch.__version__, "cuda:", torch.version.cuda, "from:", torch.__file__)
+if not torch.__version__.startswith("2.2.0"):
+    sys.exit("[setup] ERROR: expected torch 2.2.0 to be active")
+if torch.version.cuda != "12.1":
+    sys.exit(f"[setup] ERROR: expected PyTorch CUDA 12.1 wheel, got {torch.version.cuda}")
+PY
 
 uv pip install --system \
     pyg_lib torch_scatter torch_sparse torch_cluster \

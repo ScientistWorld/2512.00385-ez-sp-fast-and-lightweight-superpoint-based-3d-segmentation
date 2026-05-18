@@ -25,3 +25,7 @@
 ### [2026-05-18 00:02] - none
 - Diagnosed setup failure after CUDA install: the setup overlay did not include `method/models/FRNN`.
 - Restored `%files`; after the scheduler still failed to resolve relative paths from its generated build directory, switched those entries to the absolute host workspace paths shown in the build log.
+
+### [2026-05-18 00:08] - none
+- Diagnosed setup failure during FRNN compilation: the build used a user-site PyTorch CUDA 13.0 package instead of the intended system PyTorch 2.2.0 CUDA 12.1 wheel.
+- Updated `setup.sh` to ignore user-site packages and verify the active torch/CUDA wheel before compiling CUDA extensions.
