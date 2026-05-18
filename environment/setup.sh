@@ -99,9 +99,30 @@ if [ -d /home/user/method/models/FRNN ]; then
     ln -sfn /home/user/method/models/FRNN /home/user/method/superpoint_transformer/src/dependencies/FRNN
 fi
 
+find_cached_wheel() {
+    local pattern="$1"
+    local cache_root="${_SWARM_UV_CACHE:-${UV_CACHE_DIR:-}}"
+    if [ -z "$cache_root" ] || [ ! -d "$cache_root" ]; then
+        return 1
+    fi
+    find "$cache_root" -name "$pattern" -type f -printf '%T@ %p\n' 2>/dev/null \
+        | sort -n \
+        | tail -n 1 \
+        | cut -d' ' -f2-
+}
+
+PREFIX_SUM_WHEEL="$(find_cached_wheel 'prefix_sum-0.0.0-cp310-cp310-linux_x86_64.whl' || true)"
+FRNN_WHEEL="$(find_cached_wheel 'frnn-0.0.0-cp310-cp310-linux_x86_64.whl' || true)"
+TORCHSPARSE_WHEEL="$(find_cached_wheel 'torchsparse-2.1.0-cp310-cp310-linux_x86_64.whl' || true)"
+
 echo "[setup] Building FRNN..."
 if python3 -c "import importlib.util; raise SystemExit(importlib.util.find_spec('frnn') is None)" >/dev/null 2>&1; then
     echo "[setup] FRNN already importable"
+elif [ -n "$PREFIX_SUM_WHEEL" ] && [ -n "$FRNN_WHEEL" ]; then
+    echo "[setup] Installing cached FRNN wheels"
+    uv pip install --system --no-index \
+        "$PREFIX_SUM_WHEEL" \
+        "$FRNN_WHEEL"
 else
     cd /home/user/method/models/FRNN/external/prefix_sum
     uv pip install --system --no-build-isolation .
@@ -112,6 +133,9 @@ fi
 echo "[setup] Building TorchSparse..."
 if python3 -c "import importlib.util; raise SystemExit(importlib.util.find_spec('torchsparse') is None)" >/dev/null 2>&1; then
     echo "[setup] TorchSparse package already present"
+elif [ -n "$TORCHSPARSE_WHEEL" ]; then
+    echo "[setup] Installing cached TorchSparse wheel"
+    uv pip install --system --no-index "$TORCHSPARSE_WHEEL"
 else
     cd /home/user/method/models/torchsparse
     uv pip install --system --no-build-isolation .

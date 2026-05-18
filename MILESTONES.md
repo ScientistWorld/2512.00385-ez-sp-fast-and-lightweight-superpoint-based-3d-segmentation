@@ -45,3 +45,7 @@
 ### [2026-05-18 01:25] - none
 - Setup successfully built FRNN and TorchSparse, then failed during a summary import because TorchSparse initializes CUDA and setup has no GPU driver.
 - Updated setup checks to verify TorchSparse installation by package discovery and defer the real import check to the GPU smoke job.
+
+### [2026-05-18 01:51] - none
+- Diagnosed repeated setup timeouts as fresh overlays rebuilding FRNN and TorchSparse from source within a 20-minute limit.
+- Updated setup to discover the locally built FRNN, prefix-sum, and TorchSparse wheels from the scheduler uv cache and install those wheels before falling back to source builds.
