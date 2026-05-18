@@ -1,0 +1,46 @@
+{
+  "experiments": {
+    "s3dis_partition_area5": {
+      "results": {
+        "ezsp": {
+          "mIoU": 83.25,
+          "OA": 93.81,
+          "mAcc": 89.74,
+          "param_count_M": 0.0616
+        },
+        "grid_partition": {
+          "mIoU": 77.22,
+          "OA": 89.88,
+          "mAcc": 86.73,
+          "param_count_M": 0.0
+        }
+      },
+      "slice": "train"
+    }
+  },
+  "_metadata": {
+    "slice": "train",
+    "last_method": "grid_partition",
+    "last_experiment": "s3dis_partition_area5",
+    "last_args": {
+      "pred_dir": "predictions/grid_partition_area5",
+      "experiment": null,
+      "dataset": "S3DIS",
+      "split": "test",
+      "target_dir": null,
+      "reference": "/home/user/scoring/reference.json",
+      "output": "/home/user/scoring/scores_train.json",
+      "method": "grid_partition",
+      "class_names": null,
+      "s3dis_fold": null,
+      "param_count_M": null,
+      "verbose": false
+    },
+    "prediction_dirs": {
+      "ezsp": "predictions/ezsp_partition_area5",
+      "grid_partition": "predictions/grid_partition_area5"
+    },
+    "split_seed": 251200385,
+    "split_fraction": 0.5
+  }
+}
