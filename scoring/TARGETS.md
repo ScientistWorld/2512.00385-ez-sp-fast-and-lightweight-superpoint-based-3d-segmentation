@@ -1,21 +1,34 @@
 # Evaluation Targets
 
-## Core: s3dis_partition_area5
-Tests the paper's partition-stage claim on held-out S3DIS Area 5: learned
-transition embeddings plus contour-prior graph merging should produce
-semantically coherent superpoints.
-- **Current compact protocol**: all 68 Area 5 rooms, sampled at 8192 points per
-  room, with the grid baseline matched to EZ-SP's mean superpoint count.
-- **Benefit metric**: oracle majority-label `mIoU` reported through the standard
-  `mIoU` field (higher is better)
-- **Constraint metric**: `param_count_M` for the transition embedding network
-  (lower is better, must remain in the paper's lightweight regime)
-- **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_partition_area5 --pred-dir predictions/ezsp_partition_area5 --param-count-M 0.062`
-- **Same-scale baseline**: `bash scripts/baseline.sh grid_partition` scores a
-  matched-budget spatial grid partition under the same experiment.
+## Active Target: `s3dis_partition_area5`
+
+This target measures region coherence for held-out S3DIS Area 5 point clouds.
+A submission should produce dense point labels from its partition artifacts,
+then the evaluator assigns each region its majority ground-truth class and
+computes point-level `mIoU`.
+
+- Benefit metric: oracle majority-label `mIoU` reported in the standard `mIoU`
+  field; higher is better.
+- Constraint metric: `param_count_M`; lower is better and submissions should
+  remain in the lightweight model-size regime.
+- Current reproduced method key: `ezsp`.
+- Current same-scale baseline key: `grid_partition`.
+
+Run the active target with:
+
+```bash
+bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_partition_area5 --pred-dir predictions/ezsp_partition_area5 --param-count-M 0.062
+```
+
+The packaged baseline can be regenerated with:
+
+```bash
+bash scripts/baseline.sh grid_partition
+```
 
 ## Future Extensions
-`scoring/reference.json` also records the paper's full semantic segmentation,
-generalization, and ablation results. They are kept as reference context, but
-they are not active targets for this packaged compact gym until corresponding
-prediction artifacts are produced and entered in `scoring/scores.json`.
+
+`scoring/reference.json` keeps additional reported experiments for full
+semantic segmentation, generalization, and ablation context. They should become
+active targets only after prediction artifacts and reusable evaluation coverage
+exist for them.

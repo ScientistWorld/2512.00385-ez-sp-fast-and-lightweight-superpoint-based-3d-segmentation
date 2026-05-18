@@ -34,5 +34,10 @@
 - Restored `scripts/run.sh` as a self-contained compact reproduction job: prepare S3DIS, train EZ-SP-lite, regenerate Area 5 partitions, dynamically match the grid baseline, and run full/train/test evaluators.
 - Replaced the optional train/test slice pseudo-random selection with a deterministic hash split so validation recognizes those evaluators as artifact readers.
 
+### [2026-05-18 06:50] - core_claim_plus
+- Final verification confirmed `python validate.py --compare` passes, `scripts/download.sh` uses a verified public S3DIS URL, and no committed method/eval/script code references `shared/`.
+- Cleaned method-agnostic briefing and scoring documentation so from-scratch scientist agents see the problem and metrics without implementation details.
+- Confirmed the latest CPU smoke job refreshed train/test slice scores, while the full compact Area 5 result remains backed by completed GPU job `d313f8e5-439`.
+
 ## Stop Justification
-- The current highest verified milestone is `core_claim_plus`; a final packaging smoke job is being submitted to confirm the self-contained run script regenerates all artifacts.
+- The current highest verified milestone is `core_claim_plus`. The compact Area 5 partition gym is validated, packaged, and ready for final handoff.

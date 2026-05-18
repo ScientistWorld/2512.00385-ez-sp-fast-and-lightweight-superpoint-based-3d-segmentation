@@ -1,56 +1,42 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocol for other scientists trying to solve the same problem, where they should not see this paper's solution.
+## Primary Metrics
 
-## Metrics
+- `mIoU`: mean Intersection over Union across semantic classes. Higher is
+  better and this is the primary quality metric.
+- `OA`: overall point accuracy. Higher is better.
+- `mAcc`: mean per-class accuracy. Higher is better.
 
-### Semantic Segmentation Metrics
-- **mIoU (mean Intersection over Union)**: Primary metric. Computed per-class as (intersection / union) between predicted and ground-truth point labels, then averaged across all classes. Higher is better.
-- **6-Fold mIoU**: Cross-validated mIoU across all 6 areas of S3DIS. This is the primary benchmark.
-- **Area 5 mIoU**: Hold-out evaluation on S3DIS Area 5 (a common single-split benchmark).
+The compact reproduced experiment also reports partition quality as oracle
+majority-label `mIoU`: each region receives its majority ground-truth class and
+the resulting dense labels are scored normally. This isolates whether the
+regions are semantically coherent before any downstream classifier is considered.
 
-### Efficiency Metrics
-- **Model size**: Number of parameters (lower is better, in millions or thousands).
-- **VRAM usage**: Peak GPU memory during inference (lower is better, in MB/GB).
-- **Throughput**: Points processed per second (higher is better, in M pts/s).
-- **End-to-end inference time**: Time from raw point cloud input to dense predictions.
+## Constraint Metrics
 
-### Oversegmentation (Partition) Metrics
-- **Oracle mIoU**: The mIoU obtained by assigning each superpoint (cluster of points) its majority ground-truth label. This measures partition quality independent of the classifier.
-- **Superpoint count**: Number of resulting superpoints (controlled by partition parameters).
+- `param_count_M`: trainable parameter count in millions. Lower is better.
 
-## Baselines and Targets
+Wall-clock runtime, throughput, and memory usage are useful diagnostics but are
+not scored here because they vary with hardware and runtime environment. Future
+scoring extensions should prefer machine-independent constraints such as
+parameter count, FLOPs, or samples processed.
 
-The paper compares against multiple approaches:
+## Dataset Protocols
 
-**Point/Voxel-based methods** (high accuracy, high compute):
-- PointNet++: 56.7 mIoU on S3DIS, 3.0M params, slow
-- KPConv: 70.6 mIoU, 14.1M params
-- MinkowskiNet: 69.1 mIoU, 37.9M params
-- PointNeXt-XL: 74.9 mIoU, 66k params (large model)
-- Stratified Transformer: 74.9 mIoU, 8.0M params
-- PointTransformer-v3: 77.7 mIoU, 46.2M params (with heavy TTA)
+- S3DIS Area 5 uses Area 5 as the held-out evaluation split.
+- S3DIS 6-fold evaluation averages over the six official held-out area folds.
+- KITTI-360 and DALES use the splits recorded in `scoring/reference.json`.
 
-**Superpoint-based methods** (balanced accuracy/efficiency):
-- SPG: 62.1 mIoU, 0.28M params, slow partitioning
-- SSP: 68.4 mIoU, 0.29M params
-- SPNet: 68.7 mIoU, 0.33M params
-- SPT: 76.0 mIoU, 0.21M params
+All submissions must produce prediction artifacts first, then run
+`scripts/evaluate.sh` or the train/test slice evaluators. The evaluation code
+reads saved predictions and targets; it must not call a method implementation
+or regenerate predictions internally.
 
-**Target**: Achieve ~76 mIoU on S3DIS 6-Fold with < 0.4M parameters and 72x faster inference than PointTransformer-v3.
+## Active Reproduced Experiment
 
-## Evaluation Protocol
-
-### Datasets
-Three large-scale benchmarks are used:
-1. **S3DIS**: Indoor 3D scans — 273M points, 13 classes, 6 areas. Evaluated via 6-fold cross-validation and Area 5 hold-out.
-2. **KITTI-360**: Mobile mapping LiDAR — 919M points, 15 classes, ~300 scenes with 61 validation scans.
-3. **DALES**: Aerial LiDAR — 492M points, 8 classes, 40 scans (12 for evaluation).
-
-All datasets are subsampled on a regular grid (3cm for S3DIS, 10cm for KITTI-360/DALES).
-
-### Evaluation Procedure
-1. Train on official training split(s) only (no external data).
-2. Evaluate on validation/test splits using mIoU (class-wise, then averaged).
-3. Report efficiency metrics (throughput, model size, VRAM) on comparable hardware.
-4. For partition quality: compute oracle mIoU at various superpoint counts.
+The packaged compact gym currently scores `s3dis_partition_area5`. The method
+artifact writes `pred.npy` and `target.npy` under a prediction directory, and
+the evaluator computes oracle majority-label `mIoU` plus the reported
+`param_count_M` constraint. `scripts/evaluate_train.sh` and
+`scripts/evaluate_test.sh` score deterministic complementary slices of the same
+prediction artifacts for visible and held-out checks.

@@ -1,29 +1,26 @@
 # Experiment Overview
 
-Completed score experiments:
+## `s3dis_partition_area5`
 
-- `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  83.27 oracle mIoU with 0.062M transition-network parameters across all 68
-  held-out Area 5 rooms sampled at 8192 points per room. The matched-budget
-  `grid_partition` baseline scored 77.40 oracle mIoU with about the same
-  number of superpoints per room. This validates that learned transition
-  embeddings plus the paper's contour-prior merge outperform a same-scale
-  spatial tessellation under the lightweight model-size constraint.
+This completed experiment evaluates whether a point-cloud partitioner creates
+regions that mostly stay within semantic boundaries on held-out S3DIS Area 5.
+Each region is assigned its majority ground-truth class, the induced dense
+labels are compared with point labels, and the result is reported as `mIoU`.
 
-`s3dis_partition_area5` checks whether
-the partition stage creates superpoints that mostly stay inside semantic
-regions on held-out S3DIS Area 5. The score is computed by assigning each
-superpoint its majority ground-truth class and measuring mIoU, so it isolates
-partition quality before the downstream semantic classifier. The companion
-constraint is the parameter count of the transition network, which prevents a
-future run from improving partition quality simply by using a much larger
-embedding model.
+The current reproduced method artifact scores 83.27 oracle `mIoU` over all 68
+held-out Area 5 rooms sampled at 8192 points per room. The included same-scale
+spatial grid baseline scores 77.40 oracle `mIoU`. The scored constraint is
+`param_count_M`, which prevents future submissions from improving the partition
+metric simply by using a much larger trainable system.
 
-The packaged `grid_partition` baseline forms superpoints from a spatial voxel
-grid tuned to approximately the same number of superpoints per room. It uses
-the same oracle majority-label scoring protocol and provides a non-learned
-same-scale comparison for compact reproduction runs.
+This experiment is intentionally about the quality of the saved prediction
+artifacts, not about any particular implementation. Future methods can be
+evaluated by writing the same `pred.npy` and `target.npy` format and running
+the standard evaluator.
 
-The next optional scored entry would be `s3dis_area5`, which tests held-out
-indoor 3D semantic segmentation quality while preserving the lightweight
-model-size constraint.
+## Reference-Only Experiments
+
+`scoring/reference.json` also records the paper's full semantic segmentation,
+cross-dataset, and ablation results. Those entries provide context for future
+extensions, but they are not active gym targets until corresponding prediction
+artifacts are produced and entered in `scoring/scores.json`.
