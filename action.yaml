@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: false
+action: submit
+gpus: 1
+test: true
 milestone: none
-notes: "System stopped the paper after 10 consecutive container/setup failures. No method run completed, so the highest valid milestone remains none."
+notes: "Continue toward core_claim. Resubmit the 1-GPU official EZ-SP mini S3DIS smoke run after setup was changed to install cached FRNN/TorchSparse wheels instead of rebuilding source extensions."

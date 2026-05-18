@@ -25,7 +25,7 @@
 
 ## Remaining
 
-1. Confirm the rebuilt environment compiles/imports FRNN, TorchSparse, grid_graph, PyG, and torch_graph_components.
+1. Confirm the rebuilt environment installs/imports FRNN, TorchSparse, grid_graph, PyG, and torch_graph_components.
 2. Run the official EZ-SP partition model on mini S3DIS for one epoch with limited batches to reach `method_runs`.
 3. Scale to a fold-5 partition training/evaluation run and write `scoring/scores.json`.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
