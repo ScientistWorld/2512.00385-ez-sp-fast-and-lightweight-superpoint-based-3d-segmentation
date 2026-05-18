@@ -1,0 +1,73 @@
+{
+  "experiments": {
+    "s3dis_partition_area5": {
+      "results": {
+        "ezsp": {
+          "mIoU": 42.83,
+          "param_count_M": 0.062
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "last_method": "ezsp",
+    "last_experiment": "s3dis_partition_area5",
+    "last_args": {
+      "pred_dir": "/home/user/predictions/ezsp_partition_area5",
+      "experiment": "s3dis_partition_area5",
+      "dataset": "S3DIS",
+      "split": "test",
+      "target_dir": null,
+      "reference": "/home/user/scoring/reference.json",
+      "output": "/home/user/scoring/scores.json",
+      "method": "ezsp",
+      "class_names": null,
+      "s3dis_fold": null,
+      "param_count_M": 0.062,
+      "throughput_Mpts": null,
+      "verbose": false
+    },
+    "scoring": {
+      "overall_score": 0.0678,
+      "total_weight": 1.0,
+      "experiments": {
+        "s3dis_segmentation": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 's3dis_segmentation'"
+        },
+        "s3dis_area5": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 's3dis_area5'"
+        },
+        "kitti360_segmentation": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 'kitti360_segmentation'"
+        },
+        "dales_segmentation": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 'dales_segmentation'"
+        },
+        "ablation_hierarchy": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 'ablation_hierarchy'"
+        },
+        "ablation_partition": {
+          "status": "MISSING",
+          "message": "No scores found for method 'ezsp' in experiment 'ablation_partition'"
+        },
+        "s3dis_partition_area5": {
+          "status": "BELOW_BASELINE",
+          "weight": 0.1,
+          "primary_metric": "mIoU",
+          "proposed_value": 42.83,
+          "best_baseline_value": 91.3,
+          "beat_best": false,
+          "scores": {
+            "mIoU": 42.83,
+            "param_count_M": 0.062
+          }
+        }
+      }
+    }
+  }
+}
