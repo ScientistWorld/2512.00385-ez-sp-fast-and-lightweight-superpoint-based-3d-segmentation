@@ -18,10 +18,10 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 54.60 | 93.9 | below baseline |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 78.63 | 93.9 | below paper baseline |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
 
-Job ddda7079-3a8 improved the compact sparse-convolution EZ-SP partition score to 54.60 oracle mIoU over 16,384 held-out Area 5 points. It remains below the core claim. The run used more realistic superpoint granularity than the first attempt (613 total superpoints), but training-room selection was biased toward early Area 1 rooms, so the next run balances rooms across Areas 1/2/3/4/6 and further reduces merge regularization.
+Job 4adf25d0-c4c improved the compact sparse-convolution EZ-SP partition score to 78.63 oracle mIoU over 16,384 held-out Area 5 points with 1,721 total superpoints. It is a strong method run but still needs a same-scale trivial baseline before claiming `core_claim`; the next job scores a matched-budget spatial grid partition baseline alongside EZ-SP.
 
 ### What Was Planned
 
@@ -31,8 +31,8 @@ Job ddda7079-3a8 improved the compact sparse-convolution EZ-SP partition score t
 
 ## Remaining
 
-1. Rerun the compact EZ-SP partition job with balanced non-test training rooms and zero extra merge regularization (`--reg 0.0`) so the semantic transition embeddings, rather than a too-strong contour prior, control most merges.
-2. If the partition result is above the voxel/simple baseline, mark `core_claim` for the partition-stage claim; otherwise tune the same transition loss and merge parameters.
+1. Run the matched-budget spatial grid partition baseline and compare it to the current EZ-SP partition score in `scoring/scores.json`.
+2. If EZ-SP is above the simple baseline under a comparable superpoint budget, mark `core_claim`; otherwise tune the same transition loss and merge parameters.
 3. Revisit the full official TorchSparse/SPT environment in `EZSP_SETUP_MODE=full` once the core partition path is confirmed.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
 5. Optionally train all 6 folds for full S3DIS evaluation.
@@ -56,6 +56,7 @@ Job ddda7079-3a8 improved the compact sparse-convolution EZ-SP partition score t
 **Job 7b9e806d-f06 failure (fixed in code)**: The run script sourced the generated setup wrapper under `set -u`; the wrapper referenced `UV_CACHE_DIR` before it was set, so the job failed before training. The scheduler already applies the setup overlay before `scripts/run.sh`, and compute jobs must not reinstall packages, so `scripts/run.sh` now skips runtime setup and only checks the installed environment.
 **Job 8c997f30-003 result**: The compact sparse-convolution partition job ran successfully and produced `scoring/scores.json`, but the default merge regularization was too high for the sampled compact setting and created too few superpoints.
 **Job ddda7079-3a8 result**: Lower merge regularization improved oracle partition mIoU to 54.60 over four Area 5 rooms, with 0.062M parameters, but the result is still below baseline. The next run fixes biased train-room selection and uses `--reg 0.0`.
+**Job 4adf25d0-c4c result**: Balanced non-test training rooms plus zero extra merge regularization improved oracle partition mIoU to 78.63 with 0.062M parameters. A same-scale baseline is now needed to determine whether this supports the core claim on the compact setting.
 **Pending**: Need a tuned compact partition run that demonstrates high oracle superpoint mIoU under the lightweight parameter constraint.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.

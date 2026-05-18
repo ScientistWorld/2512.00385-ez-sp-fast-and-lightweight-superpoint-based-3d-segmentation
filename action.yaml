@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry compact EZ-SP partition with balanced non-test training rooms and zero extra merge regularization to improve oracle superpoint mIoU."
+notes: "Run EZ-SP compact partition plus matched-budget grid baseline to verify whether the 78.63 mIoU method run supports the core claim."

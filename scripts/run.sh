@@ -62,4 +62,7 @@ bash /home/user/scripts/evaluate.sh ezsp \
     --pred-dir /home/user/predictions/ezsp_partition_area5 \
     --param-count-M 0.062
 
+echo "===== GRID PARTITION BASELINE (started at $(date)) ====="
+bash /home/user/scripts/baseline.sh grid_partition
+
 echo "===== DONE (finished at $(date)) ====="

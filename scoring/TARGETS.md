@@ -9,6 +9,8 @@ semantically coherent superpoints.
 - **Constraint metric**: `param_count_M` for the transition embedding network
   (lower is better, must remain in the paper's lightweight regime)
 - **Evaluation**: `bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_partition_area5 --pred-dir predictions/ezsp_partition_area5 --param-count-M 0.062`
+- **Same-scale baseline**: `bash scripts/baseline.sh grid_partition` scores a
+  matched-budget spatial grid partition under the same experiment.
 
 ## Primary: s3dis_area5
 Tests whether a lightweight 3D semantic segmentation system can reach strong

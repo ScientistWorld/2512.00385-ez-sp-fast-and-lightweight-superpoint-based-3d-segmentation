@@ -17,12 +17,26 @@ set -e
 
 cd /home/user
 
-BASELINE="${1:-}"
-if [[ -z "$BASELINE" ]]; then
-    echo "Usage: bash scripts/baseline.sh <baseline-name>" >&2
-    echo "No runnable baseline has been packaged yet; use scripts/method.sh for EZ-SP." >&2
-    exit 2
-fi
+BASELINE="${1:-grid_partition}"
 
-echo "Baseline '${BASELINE}' is not implemented in this reproduction workspace." >&2
-exit 2
+case "$BASELINE" in
+    grid_partition|voxel_grid)
+        export PYTHONPATH="/home/user:${PYTHONPATH:-}"
+        python3 /home/user/baseline/grid_partition.py \
+            --data-root /home/user/data/s3dis \
+            --output-dir /home/user/predictions/grid_partition_area5 \
+            --eval-rooms 4 \
+            --eval-points 4096 \
+            --target-superpoints 430
+        bash /home/user/scripts/evaluate.sh grid_partition \
+            --dataset S3DIS \
+            --split test \
+            --experiment s3dis_partition_area5 \
+            --pred-dir /home/user/predictions/grid_partition_area5 \
+            --param-count-M 0.0
+        ;;
+    *)
+        echo "Baseline '${BASELINE}' is not implemented. Available: grid_partition" >&2
+        exit 2
+        ;;
+esac

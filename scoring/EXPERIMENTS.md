@@ -3,9 +3,9 @@
 Completed score experiments:
 
 - `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  54.60 oracle mIoU with 0.062M transition-network parameters. This confirms
-  the evaluation pathway works, but the current compact run remains below the
-  paper's partition-quality claim.
+  78.63 oracle mIoU with 0.062M transition-network parameters. This confirms
+  the evaluation pathway works, but the current compact run still needs a
+  matched-budget simple baseline before it can support the core claim.
 
 `s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic
@@ -15,6 +15,11 @@ partition quality before the downstream semantic classifier. The companion
 constraint is the parameter count of the transition network, which prevents a
 future run from improving partition quality simply by using a much larger
 embedding model.
+
+The packaged `grid_partition` baseline forms superpoints from a spatial voxel
+grid tuned to approximately the same number of superpoints per room. It uses
+the same oracle majority-label scoring protocol and provides a non-learned
+same-scale comparison for compact reproduction runs.
 
 The next expected scored entry is `s3dis_area5`, which tests held-out indoor
 3D semantic segmentation quality while preserving the lightweight model-size

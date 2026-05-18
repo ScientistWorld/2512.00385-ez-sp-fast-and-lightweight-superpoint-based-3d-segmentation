@@ -24,5 +24,9 @@
 - Job ddda7079-3a8 reran the compact partition experiment on four held-out Area 5 rooms and improved oracle partition mIoU to 54.60 with 0.062M parameters.
 - The run is still below the partition-quality baselines, so the next job balances training rooms across non-test areas and removes extra merge regularization.
 
+### [2026-05-18 04:20] - method_runs
+- Job 4adf25d0-c4c improved the compact EZ-SP partition result to 78.63 oracle mIoU with 0.062M parameters and 1,721 superpoints over 16,384 held-out points.
+- Added a matched-budget spatial grid partition baseline for the next job before deciding whether this compact reproduction supports the core claim.
+
 ## Stop Justification
 - Not stopped. Next action is a submitted compute job.
