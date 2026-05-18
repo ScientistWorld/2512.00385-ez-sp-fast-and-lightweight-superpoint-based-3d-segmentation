@@ -100,7 +100,7 @@ if [ -d /home/user/method/models/FRNN ]; then
 fi
 
 echo "[setup] Building FRNN..."
-if python3 -c "import frnn" >/dev/null 2>&1; then
+if python3 -c "import importlib.util; raise SystemExit(importlib.util.find_spec('frnn') is None)" >/dev/null 2>&1; then
     echo "[setup] FRNN already importable"
 else
     cd /home/user/method/models/FRNN/external/prefix_sum
@@ -110,8 +110,8 @@ else
 fi
 
 echo "[setup] Building TorchSparse..."
-if python3 -c "import torchsparse" >/dev/null 2>&1; then
-    echo "[setup] TorchSparse already importable"
+if python3 -c "import importlib.util; raise SystemExit(importlib.util.find_spec('torchsparse') is None)" >/dev/null 2>&1; then
+    echo "[setup] TorchSparse package already present"
 else
     cd /home/user/method/models/torchsparse
     uv pip install --system --no-build-isolation .
@@ -125,7 +125,7 @@ python3 -c "import numpy; print('numpy:', numpy.__version__)"
 python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())"
 python3 -c "import torch_geometric; print('torch_geometric:', torch_geometric.__version__)"
 python3 -c "import torch_cluster; print('torch_cluster: OK')"
-python3 -c "import torchsparse; print('torchsparse: OK')"
+python3 -c "import importlib.util; assert importlib.util.find_spec('torchsparse') is not None; print('torchsparse: installed; runtime import checked on GPU node')"
 python3 -c "import frnn; print('FRNN: OK')"
 python3 -c "import grid_graph; print('grid_graph: OK')"
 python3 -c "import torch_graph_components; print('torch_graph_components: OK')"

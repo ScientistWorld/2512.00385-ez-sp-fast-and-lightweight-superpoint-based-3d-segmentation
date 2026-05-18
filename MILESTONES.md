@@ -41,3 +41,7 @@
 ### [2026-05-18 01:03] - none
 - Diagnosed setup timeout after previous hard failures were fixed; the expensive step is local CUDA extension compilation.
 - Narrowed the default CUDA extension target to architecture `9.0` with bounded parallel build jobs so setup can finish within the scheduler's environment timeout.
+
+### [2026-05-18 01:25] - none
+- Setup successfully built FRNN and TorchSparse, then failed during a summary import because TorchSparse initializes CUDA and setup has no GPU driver.
+- Updated setup checks to verify TorchSparse installation by package discovery and defer the real import check to the GPU smoke job.
