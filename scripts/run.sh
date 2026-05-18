@@ -48,7 +48,7 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --eval-rooms 16 \
     --train-points 2048 \
     --eval-points 8192 \
-    --epochs 12 \
+    --epochs 24 \
     --voxel-size 0.03 \
     --reg 0.0 \
     --min-size 5 \

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Broaden the denser compact EZ-SP partition-quality comparison to 16 held-out S3DIS Area 5 rooms at 8192 points per room, then score against a matched grid baseline."
+notes: "Repeat the 16-room denser compact EZ-SP partition-quality comparison with 24 transition-training epochs, then score against the same matched grid baseline."
