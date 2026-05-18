@@ -18,10 +18,14 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 78.63 | 93.9 | below paper baseline |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 78.64 | 93.9 | compact core claim |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
+| `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 72.58 | n/a | same-budget baseline |
+| `s3dis_partition_area5` | `grid_partition` | param_count_M | 0.000 | n/a | non-learned baseline |
 
-Job 4adf25d0-c4c improved the compact sparse-convolution EZ-SP partition score to 78.63 oracle mIoU over 16,384 held-out Area 5 points with 1,721 total superpoints. It is a strong method run but still needs a same-scale trivial baseline before claiming `core_claim`; the next job scores a matched-budget spatial grid partition baseline alongside EZ-SP.
+Job a4187679-ed0 reran the compact sparse-convolution EZ-SP partition path over four held-out Area 5 rooms and scored 78.64 oracle mIoU with 0.062M parameters. A matched-budget spatial grid partition baseline, tuned to roughly the same 430 superpoints per room and scored with the same oracle majority-label evaluator, reached 72.58 mIoU. This supports `core_claim` for the compact partition-stage reproduction, while remaining below the paper's full-scale partition results.
+
+`reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
 ### What Was Planned
 
@@ -31,8 +35,8 @@ Job 4adf25d0-c4c improved the compact sparse-convolution EZ-SP partition score t
 
 ## Remaining
 
-1. Run the matched-budget spatial grid partition baseline and compare it to the current EZ-SP partition score in `scoring/scores.json`.
-2. If EZ-SP is above the simple baseline under a comparable superpoint budget, mark `core_claim`; otherwise tune the same transition loss and merge parameters.
+1. Expand the compact partition comparison from four to eight held-out Area 5 rooms to check that the method-vs-baseline gap is not an artifact of the first room subset.
+2. If the broader run preserves the gap, mark `core_claim_plus`; otherwise tune the same transition loss and merge parameters.
 3. Revisit the full official TorchSparse/SPT environment in `EZSP_SETUP_MODE=full` once the core partition path is confirmed.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
 5. Optionally train all 6 folds for full S3DIS evaluation.
@@ -57,7 +61,8 @@ Job 4adf25d0-c4c improved the compact sparse-convolution EZ-SP partition score t
 **Job 8c997f30-003 result**: The compact sparse-convolution partition job ran successfully and produced `scoring/scores.json`, but the default merge regularization was too high for the sampled compact setting and created too few superpoints.
 **Job ddda7079-3a8 result**: Lower merge regularization improved oracle partition mIoU to 54.60 over four Area 5 rooms, with 0.062M parameters, but the result is still below baseline. The next run fixes biased train-room selection and uses `--reg 0.0`.
 **Job 4adf25d0-c4c result**: Balanced non-test training rooms plus zero extra merge regularization improved oracle partition mIoU to 78.63 with 0.062M parameters. A same-scale baseline is now needed to determine whether this supports the core claim on the compact setting.
-**Pending**: Need a tuned compact partition run that demonstrates high oracle superpoint mIoU under the lightweight parameter constraint.
+**Job a4187679-ed0 result**: The compact EZ-SP run scored 78.64 oracle mIoU against 72.58 for a matched-budget spatial grid baseline, both on four held-out Area 5 rooms. This reaches `core_claim` for the compact partition-quality setting.
+**Pending**: Need a broader compact partition run on more held-out rooms before claiming `core_claim_plus`.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.

@@ -18,6 +18,9 @@ set -e
 cd /home/user
 
 BASELINE="${1:-grid_partition}"
+EVAL_ROOMS="${EVAL_ROOMS:-4}"
+EVAL_POINTS="${EVAL_POINTS:-4096}"
+TARGET_SUPERPOINTS="${TARGET_SUPERPOINTS:-430}"
 
 case "$BASELINE" in
     grid_partition|voxel_grid)
@@ -25,9 +28,9 @@ case "$BASELINE" in
         python3 /home/user/baseline/grid_partition.py \
             --data-root /home/user/data/s3dis \
             --output-dir /home/user/predictions/grid_partition_area5 \
-            --eval-rooms 4 \
-            --eval-points 4096 \
-            --target-superpoints 430
+            --eval-rooms "$EVAL_ROOMS" \
+            --eval-points "$EVAL_POINTS" \
+            --target-superpoints "$TARGET_SUPERPOINTS"
         bash /home/user/scripts/evaluate.sh grid_partition \
             --dataset S3DIS \
             --split test \

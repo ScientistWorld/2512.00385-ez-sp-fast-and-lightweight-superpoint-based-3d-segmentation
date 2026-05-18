@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -28,5 +28,9 @@
 - Job 4adf25d0-c4c improved the compact EZ-SP partition result to 78.63 oracle mIoU with 0.062M parameters and 1,721 superpoints over 16,384 held-out points.
 - Added a matched-budget spatial grid partition baseline for the next job before deciding whether this compact reproduction supports the core claim.
 
+### [2026-05-18 04:40] - core_claim
+- Job a4187679-ed0 reran the compact EZ-SP partition method and scored 78.64 oracle mIoU with 0.062M parameters on four held-out S3DIS Area 5 rooms.
+- The matched-budget spatial grid baseline used approximately the same 430 superpoints per room and scored 72.58 oracle mIoU, so the learned transition embedding plus contour-prior partition supports the paper's core lightweight-superpoint claim in the compact setting.
+
 ## Stop Justification
-- Not stopped. Next action is a submitted compute job.
+- Not stopped. Next action expands the same compact claim to eight held-out Area 5 rooms.

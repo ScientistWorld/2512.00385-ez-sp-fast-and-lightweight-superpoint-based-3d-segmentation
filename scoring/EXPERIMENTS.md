@@ -3,9 +3,10 @@
 Completed score experiments:
 
 - `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
-  78.63 oracle mIoU with 0.062M transition-network parameters. This confirms
-  the evaluation pathway works, but the current compact run still needs a
-  matched-budget simple baseline before it can support the core claim.
+  78.64 oracle mIoU with 0.062M transition-network parameters. The
+  matched-budget `grid_partition` baseline scored 72.58 oracle mIoU with about
+  the same number of superpoints per room, supporting the core compact
+  partition-quality claim under the lightweight model-size constraint.
 
 `s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic

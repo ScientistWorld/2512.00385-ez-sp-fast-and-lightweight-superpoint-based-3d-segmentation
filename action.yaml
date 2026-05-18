@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Run EZ-SP compact partition plus matched-budget grid baseline to verify whether the 78.63 mIoU method run supports the core claim."
+milestone: core_claim
+notes: "Expand the compact EZ-SP partition comparison to eight held-out Area 5 rooms and rerun the matched-budget grid baseline."

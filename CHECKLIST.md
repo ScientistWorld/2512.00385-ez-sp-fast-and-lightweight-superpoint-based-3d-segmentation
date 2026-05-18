@@ -40,7 +40,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Milestones
 - [x] `method_runs` — compact sparse-convolution EZ-SP partition job completed end-to-end
-- [ ] `core_claim` — PENDING
+- [x] `core_claim` — compact partition method beats matched-budget grid baseline on S3DIS Area 5 subset
 - [ ] `core_claim_plus` — PENDING
 - [ ] `secondary_claims` — PENDING
 - [ ] `majority` — PENDING
