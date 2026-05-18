@@ -36,12 +36,12 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Data
 - [x] Dataset acquired (S3DIS) — 5.15 GB from HuggingFace, verified valid
-- [ ] Pretrained models downloaded if needed — N/A (training from scratch)
+- [x] Pretrained models downloaded if needed — N/A (training from scratch)
 
 ## Milestones
 - [x] `method_runs` — compact sparse-convolution EZ-SP partition job completed end-to-end
 - [x] `core_claim` — compact partition method beats matched-budget grid baseline on S3DIS Area 5 subset
-- [x] `core_claim_plus` — compact claim preserved on eight held-out S3DIS Area 5 rooms
+- [x] `core_claim_plus` — compact claim preserved on 16 held-out S3DIS Area 5 rooms at 8192 sampled points per room
 - [ ] `secondary_claims` — PENDING
 - [ ] `majority` — PENDING
 - [ ] `near_complete` — PENDING

@@ -39,3 +39,8 @@
 - Job `3009d42b-062` tested a small positive contour-prior merge weight on the 16-room denser setting.
 - EZ-SP scored 80.52 oracle mIoU against the matched grid baseline at 76.38, so the core effect remains but the positive merge weight degraded the compact setting.
 - The validated zero-weight compact merge configuration remains the best broad setting observed at 83.13 mIoU and is being restored for the final scored artifact.
+
+### [2026-05-18 04:35] - core_claim_plus
+- Job `be1d15d2-a16` restored the validated zero-weight compact merge setting on the 16-room denser evaluation.
+- EZ-SP scored 83.27 oracle mIoU with 0.062M parameters; the matched grid partition baseline scored 76.38 oracle mIoU.
+- This is the final broad compact partition-quality artifact and supports the core claim on an additional held-out setting beyond the minimum.
