@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -19,5 +19,10 @@
 - The normalized-feature compact path scored 51.33 oracle mIoU versus 29.52 for a dynamically matched grid baseline, showing a learned-partition advantage but far below the earlier broad compact run.
 - Audit of the official EZ-SP transform found no L2 normalization before contour-prior partitioning, so the compact path now uses raw CNN features and will rerun the paper regularization with convergence-style merging.
 
+### [2026-05-18 05:31] - core_claim_plus
+- Job `531aa673-818` completed with raw CNN features, paper `lambda=0.02`, and convergence-style contour-prior merging.
+- EZ-SP scored 87.05 oracle mIoU on 16 held-out S3DIS Area 5 rooms with 0.062M parameters; a dynamically matched 832-superpoint grid baseline scored 76.45.
+- This restores the learned lightweight superpoint-partition claim on a broader compact held-out subset. The next job expands the same setting to all 68 Area 5 rooms.
+
 ## Stop Justification
-- Not stopping: next submitted job tests the paper's contour-prior regularization setting.
+- Not stopping: next submitted job expands the restored paper-faithful compact run from 16 rooms to all 68 Area 5 rooms.

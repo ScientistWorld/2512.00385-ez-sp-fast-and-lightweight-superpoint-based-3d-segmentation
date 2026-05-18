@@ -47,7 +47,7 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --data-root /home/user/data/s3dis \
     --output-dir /home/user/predictions/ezsp_partition_area5 \
     --train-rooms 20 \
-    --eval-rooms 16 \
+    --eval-rooms 68 \
     --train-points 2048 \
     --eval-points 8192 \
     --epochs 24 \
@@ -76,7 +76,7 @@ print(max(1, round(sum(counts) / len(counts))))
 PY
 )"
 echo "Matched grid baseline target superpoints per room: ${TARGET_SUPERPOINTS}"
-EVAL_ROOMS=16 EVAL_POINTS=8192 TARGET_SUPERPOINTS="$TARGET_SUPERPOINTS" \
+EVAL_ROOMS=68 EVAL_POINTS=8192 TARGET_SUPERPOINTS="$TARGET_SUPERPOINTS" \
     bash /home/user/scripts/baseline.sh grid_partition
 
 echo "===== DONE (finished at $(date)) ====="

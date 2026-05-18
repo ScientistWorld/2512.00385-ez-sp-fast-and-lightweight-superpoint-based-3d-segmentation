@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Rerun the compact EZ-SP partition with raw CNN features, paper lambda=0.02, convergence-style merging, and a dynamically matched grid baseline."
+milestone: core_claim_plus
+notes: "Expand the restored raw-feature EZ-SP lambda=0.02 partition-quality reproduction from 16 held-out Area 5 rooms to all 68 Area 5 rooms with a dynamically matched grid baseline."
