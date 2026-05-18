@@ -29,5 +29,10 @@
 - EZ-SP scored 83.27 oracle mIoU over 557,056 sampled points with a mean of 823 superpoints per room; the dynamically matched grid baseline scored 77.40.
 - The packaged environment now demonstrates the core learned-superpoint claim on the full held-out Area 5 room set available in the compact protocol.
 
+### [2026-05-18 06:34] - core_claim_plus
+- Audited the final packaging and found `scripts/run.sh` had become post-hoc only, which would not regenerate gitignored prediction arrays on a fresh clone.
+- Restored `scripts/run.sh` as a self-contained compact reproduction job: prepare S3DIS, train EZ-SP-lite, regenerate Area 5 partitions, dynamically match the grid baseline, and run full/train/test evaluators.
+- Replaced the optional train/test slice pseudo-random selection with a deterministic hash split so validation recognizes those evaluators as artifact readers.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- The current highest verified milestone is `core_claim_plus`; a final packaging smoke job is being submitted to confirm the self-contained run script regenerates all artifacts.

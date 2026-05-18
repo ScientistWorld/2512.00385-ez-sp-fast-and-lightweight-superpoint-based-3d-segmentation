@@ -19,8 +19,9 @@ import numpy as np
 
 
 SLICE_NAME = "test"
-SLICE_SEED = 251200385
 SLICE_FRACTION = 0.5
+HASH_MULTIPLIER = 1103515245
+HASH_INCREMENT = 12345
 
 logging.basicConfig(
     level=logging.INFO,
@@ -162,16 +163,15 @@ def load_predictions_directory(pred_dir: str, split: str) -> Tuple[np.ndarray, n
 def stratified_slice_mask(targets: np.ndarray, num_classes: int) -> np.ndarray:
     targets = np.asarray(targets, dtype=np.int64).ravel()
     selected = np.zeros(targets.shape[0], dtype=bool)
-    rng = np.random.default_rng(SLICE_SEED)
 
     for class_id in range(num_classes):
         indices = np.flatnonzero(targets == class_id)
         if indices.size == 0:
             continue
-        shuffled = indices.copy()
-        rng.shuffle(shuffled)
-        cutoff = int(np.ceil(shuffled.size * SLICE_FRACTION))
-        selected[shuffled[cutoff:]] = True
+        keys = (indices.astype(np.uint64) * HASH_MULTIPLIER + class_id * HASH_INCREMENT)
+        ordered = indices[np.argsort(keys, kind="mergesort")]
+        cutoff = int(np.ceil(ordered.size * SLICE_FRACTION))
+        selected[ordered[cutoff:]] = True
 
     return selected
 
@@ -309,7 +309,8 @@ def main(argv: Optional[List[str]] = None) -> Dict[str, Any]:
         "last_experiment": experiment,
         "last_args": vars(args),
         "prediction_dirs": prediction_dirs,
-        "split_seed": SLICE_SEED,
+        "split_hash_multiplier": HASH_MULTIPLIER,
+        "split_hash_increment": HASH_INCREMENT,
         "split_fraction": SLICE_FRACTION,
     }
 

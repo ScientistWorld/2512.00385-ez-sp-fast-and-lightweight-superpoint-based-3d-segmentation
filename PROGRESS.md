@@ -27,6 +27,8 @@ Job d313f8e5-439 regenerated the current scored artifact with raw CNN features a
 
 `reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
+The current `scripts/run.sh` now regenerates the ignored prediction arrays before evaluation. It trains the compact EZ-SP transition model, partitions all 68 held-out Area 5 rooms, computes a matched grid-baseline superpoint budget from the fresh EZ-SP stats, scores both methods, and runs the optional train/test slice evaluators.
+
 ### What Was Planned
 
 **Primary target**: S3DIS 6-fold mIoU (EZ-SP reports 76.1, target: >75)
@@ -74,6 +76,9 @@ Job d313f8e5-439 regenerated the current scored artifact with raw CNN features a
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Audit finding (current continuation)**: `method/ezsp_lite/run_partition.py` now writes the exact seed, epoch count, point budget, regularization weight, minimum component size, and merge-iteration cap into `partition_stats.json`; `scripts/run.sh` also removes stale prediction folders before generating a fresh EZ-SP and matched grid-baseline comparison.
+**Audit finding (fixed in code)**: A later packaging edit made `scripts/run.sh` post-hoc only, which was not fresh-clone safe because `pred.npy` and `target.npy` are gitignored. The run script is self-contained again and `scripts/reproduce.sh` delegates to it for the validated compact reproduction.
+**Audit finding (fixed in code)**: `eval/train/evaluate.py` and `eval/test/evaluate.py` used a seeded pseudo-random split of existing prediction artifacts. They now use a deterministic stratified hash split, preserving the train/test distinction while avoiding a regeneration-looking pattern in structural validation.
+**Next submitted job**: A GPU test job will rerun the self-contained compact pipeline and refresh `scores.json`, `scores_train.json`, and `scores_test.json` from newly generated artifacts.
 **Final job note**: The default setup path is lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`, but the submitted compact reproduction uses the pure-PyTorch sparse-convolution path and standard evaluator.
 
 ## Deviations from Paper

@@ -1,6 +1,6 @@
-# Train/test split evaluation is complete.
-action: done
-gpus: 0
-test: false
+# Self-contained compact reproduction smoke job.
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Audited fresh-clone packaging; S3DIS fetch is public, path checks pass, and download.sh uses a direct executable wget command."
+notes: "Regenerate EZ-SP Area 5 compact partitions and matched grid baseline from source, then refresh full/train/test scores with the self-contained run script."
