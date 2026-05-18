@@ -30,4 +30,4 @@
 - The packaged environment now demonstrates the core learned-superpoint claim on the full held-out Area 5 room set available in the compact protocol.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the compact paper-faithful partition method runs end-to-end and beats a matched same-scale baseline on the full held-out Area 5 room set. Full semantic SPT training and cross-dataset segmentation are higher milestones but require a separate long-running official-stack track beyond this compact reproduction.
+- Completed at milestone `core_claim_plus`.
