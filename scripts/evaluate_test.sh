@@ -146,7 +146,7 @@ run_one() {
     local pred_dir="$2"
     local cmd=(python3 "$SCRIPT_DIR/../eval/test/evaluate.py")
     cmd+=(--method "$method" --pred-dir "$pred_dir" --dataset "$DATASET" --split "$SPLIT")
-    cmd+=(--reference "$REFERENCE" --output "$OUTPUT")
+    cmd+=(--reference "$REFERENCE" --output "$WORK_OUTPUT")
     if [[ -n "$EXPERIMENT" ]]; then
         cmd+=(--experiment "$EXPERIMENT")
     fi
@@ -172,7 +172,9 @@ run_one() {
 }
 
 mkdir -p "$(dirname "$OUTPUT")"
-rm -f "$OUTPUT"
+WORK_OUTPUT="${OUTPUT}.tmp.$$"
+rm -f "$WORK_OUTPUT"
+trap 'rm -f "$WORK_OUTPUT"' EXIT
 
 if [[ -n "$PRED_DIR" ]]; then
     METHOD="${METHOD:-$(infer_method_from_dir "$PRED_DIR")}"
@@ -209,3 +211,5 @@ else
         done
     fi
 fi
+
+mv "$WORK_OUTPUT" "$OUTPUT"

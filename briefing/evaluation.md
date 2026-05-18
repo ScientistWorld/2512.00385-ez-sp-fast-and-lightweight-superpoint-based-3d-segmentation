@@ -35,8 +35,8 @@ or regenerate predictions internally.
 ## Active Reproduced Experiment
 
 The packaged compact gym currently scores `s3dis_partition_area5`. The method
-artifact writes `pred.npy` and `target.npy` under a prediction directory, and
-the evaluator computes oracle majority-label `mIoU` plus the reported
-`param_count_M` constraint. `scripts/evaluate_train.sh` and
+submission artifact is a prediction directory containing `pred.npy` and
+`target.npy`. The evaluator computes oracle majority-label `mIoU` plus the
+reported `param_count_M` constraint. `scripts/evaluate_train.sh` and
 `scripts/evaluate_test.sh` score deterministic complementary slices of the same
 prediction artifacts for visible and held-out checks.
