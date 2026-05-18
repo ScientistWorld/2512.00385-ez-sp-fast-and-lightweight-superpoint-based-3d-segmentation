@@ -33,3 +33,7 @@
 ### [2026-05-18 00:29] - none
 - Diagnosed setup failure during CUDA extension compilation: `nvcc` tried to write temporary files into an unavailable host scratch directory.
 - Updated `setup.sh` to force compiler temporary files and CUDA cache into container-local `/tmp`, then prepared another official EZ-SP mini S3DIS smoke submission.
+
+### [2026-05-18 00:34] - none
+- Diagnosed setup failure during the torch sanity import: Python loaded a stale `/root/pypkgs/torch` source tree instead of the installed wheel.
+- Updated `setup.sh` to clear Python path overrides, run setup checks from `/tmp`, and remove that stale torch overlay when it would shadow the wheel.

@@ -42,6 +42,7 @@
 **Previous blocker (resolved in code)**: setup could not see `method/models/FRNN` after Python dependency installation. The setup phase does not mount the full workspace, and the scheduler resolves `%files` from a generated build directory, so `container.def` now copies FRNN and TorchSparse from the absolute host workspace paths shown in the build log.
 **Previous blocker (resolved in code)**: extension builds picked up a user-site PyTorch CUDA 13.0 install instead of the intended system PyTorch 2.2.0 CUDA 12.1 wheel, causing a CUDA version mismatch with `nvcc`. `setup.sh` now sets `PYTHONNOUSERSITE=1` and verifies the active torch build before compiling extensions.
 **Previous blocker (resolved in code)**: `nvcc` attempted to write temporary compilation files under an unavailable host scratch path. `setup.sh` now sets `TMPDIR`, `TMP`, `TEMP`, and `CUDA_CACHE_PATH` to container-local `/tmp` paths before compiling FRNN and TorchSparse.
+**Previous blocker (resolved in code)**: setup imported a stale `/root/pypkgs/torch` source tree instead of the installed PyTorch wheel. `setup.sh` now clears Python path overrides, starts from `/tmp`, and removes only that stale torch overlay when it would shadow the wheel.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 

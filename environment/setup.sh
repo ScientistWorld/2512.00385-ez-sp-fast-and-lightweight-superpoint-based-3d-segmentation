@@ -9,6 +9,9 @@ export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 export UV_NO_PROGRESS=1
 export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+unset PYTHONHOME
+unset PYTHONUSERBASE
 export TMPDIR=/tmp
 export TMP=/tmp
 export TEMP=/tmp
@@ -17,6 +20,16 @@ export PATH=/opt/uv/bin:$PATH
 
 echo "[setup] Starting at $(date)"
 mkdir -p "$TMPDIR" "$CUDA_CACHE_PATH"
+cd /tmp
+
+# Some scheduler setup overlays expose /root/pypkgs as the current directory.
+# If it contains an unpacked torch source tree, Python's implicit "" sys.path
+# entry shadows the installed wheel and import torch fails before setup can
+# proceed. Remove only that stale torch overlay and run all checks away from it.
+if [ -d /root/pypkgs/torch ] && [ ! -f /root/pypkgs/torch/_C*.so ]; then
+    echo "[setup] Removing stale /root/pypkgs/torch source tree that shadows the wheel"
+    rm -rf /root/pypkgs/torch /root/pypkgs/torch-*.dist-info
+fi
 
 if ! command -v uv >/dev/null 2>&1; then
     python3 -m pip install --break-system-packages uv
