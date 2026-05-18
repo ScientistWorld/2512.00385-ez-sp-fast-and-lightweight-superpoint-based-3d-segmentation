@@ -1,9 +1,7 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# This iteration submits the train/test split evaluation job.
+# Once action is set, stop and let the scheduler run scripts/run.sh.
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: removed hardware-sensitive timing from train/test scoring, added OA/mAcc triangulation, completed metric descriptions, and documented split risks. Notes: deterministic point split still needs runtime artifact alignment check."
+notes: "Run CPU post-hoc evaluate_train.sh and evaluate_test.sh on existing final prediction artifacts; populate scores_train/test."

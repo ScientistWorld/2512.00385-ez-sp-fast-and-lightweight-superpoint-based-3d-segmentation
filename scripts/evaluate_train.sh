@@ -63,7 +63,16 @@ done
 
 infer_method_from_dir() {
     local path="$1"
-    basename "$path" | sed -E 's/_s3dis$//'
+    local base
+    base="$(basename "$path")"
+    case "$base" in
+        ezsp_partition_area5)
+            printf '%s\n' "ezsp"
+            ;;
+        *)
+            printf '%s\n' "$base" | sed -E 's/_s3dis$//; s/_area[0-9]+$//'
+            ;;
+    esac
 }
 
 find_pred_dir_for_method() {
