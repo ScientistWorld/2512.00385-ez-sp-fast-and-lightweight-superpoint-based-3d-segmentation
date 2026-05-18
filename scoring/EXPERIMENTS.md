@@ -1,8 +1,13 @@
 # Experiment Overview
 
-No reproduced score experiments have completed yet.
+Completed score experiments:
 
-The first submitted scored entry is `s3dis_partition_area5`. It checks whether
+- `s3dis_partition_area5`: current compact sparse-convolution EZ-SP run scored
+  42.83 oracle mIoU with 0.062M transition-network parameters. This confirms
+  the evaluation pathway works, but the run overmerged the sampled rooms and is
+  below the paper's partition-quality claim.
+
+`s3dis_partition_area5` checks whether
 the partition stage creates superpoints that mostly stay inside semantic
 regions on held-out S3DIS Area 5. The score is computed by assigning each
 superpoint its majority ground-truth class and measuring mIoU, so it isolates

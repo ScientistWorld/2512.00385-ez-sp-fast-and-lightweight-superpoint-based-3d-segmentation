@@ -44,12 +44,13 @@ mkdir -p /home/user/checkpoints /home/user/logs /home/user/predictions/ezsp_part
 python3 /home/user/method/ezsp_lite/run_partition.py \
     --data-root /home/user/data/s3dis \
     --output-dir /home/user/predictions/ezsp_partition_area5 \
-    --train-rooms 6 \
-    --eval-rooms 2 \
-    --train-points 1024 \
-    --eval-points 2048 \
-    --epochs 6 \
+    --train-rooms 10 \
+    --eval-rooms 4 \
+    --train-points 2048 \
+    --eval-points 4096 \
+    --epochs 10 \
     --voxel-size 0.03 \
+    --reg 0.001 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 
 echo "===== EVALUATE (started at $(date)) ====="

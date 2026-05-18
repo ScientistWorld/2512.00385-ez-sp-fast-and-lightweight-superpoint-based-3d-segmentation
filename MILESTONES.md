@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -15,6 +15,10 @@
 ### [2026-05-18 03:35] - none
 - Job 7b9e806d-f06 failed before training because the generated setup wrapper referenced an unset `UV_CACHE_DIR` under `set -u`.
 - Patched `scripts/run.sh` to rely on the scheduler-built setup overlay and avoid running package setup on the compute node.
+
+### [2026-05-18 03:50] - method_runs
+- Job 8c997f30-003 trained the compact sparse-convolution transition network for 6 epochs, ran contour-prior partitioning on two held-out S3DIS Area 5 rooms, and wrote `scoring/scores.json`.
+- The run reached 42.83 oracle partition mIoU with 0.062M parameters, but it overmerged the rooms into only 34 total superpoints, so it does not support the core claim yet.
 
 ## Stop Justification
 - Not stopped. Next action is a submitted compute job.

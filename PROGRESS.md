@@ -16,7 +16,12 @@
 
 ## Results
 
-**No reproduced scores yet** — prior jobs only checked the environment. The next submitted job trains the compact EZ-SP transition embedding model, runs contour-prior partitioning on held-out Area 5 rooms, and evaluates oracle superpoint mIoU as `s3dis_partition_area5`.
+| Experiment | Method | Metric | Result | Reference | Status |
+| --- | --- | ---: | ---: | ---: | --- |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 42.83 | 93.9 | below baseline |
+| `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
+
+Job 8c997f30-003 confirms the compact sparse-convolution EZ-SP partition pipeline runs end-to-end and produces scored artifacts. It does not yet reproduce the core claim: the first run overmerged the two Area 5 rooms into only 34 superpoints over 4096 sampled points, which produced poor oracle mIoU.
 
 ### What Was Planned
 
@@ -26,7 +31,7 @@
 
 ## Remaining
 
-1. Run the submitted compact EZ-SP partition job and inspect `scoring/scores.json`.
+1. Rerun the compact EZ-SP partition job with lower contour-prior merge regularization (`--reg 0.001`) and a larger train/eval sample to avoid overmerging.
 2. If the partition result is above the voxel/simple baseline, mark `core_claim` for the partition-stage claim; otherwise tune the same transition loss and merge parameters.
 3. Revisit the full official TorchSparse/SPT environment in `EZSP_SETUP_MODE=full` once the core partition path is confirmed.
 4. Add semantic SPT training on top of produced EZ-SP partitions if budget permits.
@@ -49,7 +54,8 @@
 **Previous blocker (resolved in code)**: even after narrowing the CUDA architecture target, a setup overlay could still exceed 20 minutes because it rebuilt FRNN and TorchSparse from source. `setup.sh` now discovers the wheels produced by earlier successful extension builds in the scheduler uv cache and installs them directly, falling back to source builds only if cached wheels are absent.
 **Audit finding (fixed in code)**: The previous compact path used a point MLP as the transition embedding model. That preserved the loss and graph merge, but it did not match the paper's sparse CNN transition backbone closely enough. The compact path now uses a pure-PyTorch 3-layer submanifold sparse convolution over occupied voxels, keeping the same lightweight parameter regime without requiring TorchSparse compilation for the smoke/core job.
 **Job 7b9e806d-f06 failure (fixed in code)**: The run script sourced the generated setup wrapper under `set -u`; the wrapper referenced `UV_CACHE_DIR` before it was set, so the job failed before training. The scheduler already applies the setup overlay before `scripts/run.sh`, and compute jobs must not reinstall packages, so `scripts/run.sh` now skips runtime setup and only checks the installed environment.
-**Pending**: Need compute-node confirmation that the compact sparse-convolution partition job runs and produces `scoring/scores.json`.
+**Job 8c997f30-003 result**: The compact sparse-convolution partition job ran successfully and produced `scoring/scores.json`, but the default merge regularization was too high for the sampled compact setting and created too few superpoints.
+**Pending**: Need a tuned compact partition run that demonstrates high oracle superpoint mIoU under the lightweight parameter constraint.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.

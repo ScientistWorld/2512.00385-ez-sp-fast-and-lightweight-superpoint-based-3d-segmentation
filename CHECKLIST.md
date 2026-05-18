@@ -11,7 +11,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py` — structural checks pass before smoke job
-- [ ] `scoring/scores.json` — reproduced numbers (NOT GENERATED — no training occurred)
+- [x] `scoring/scores.json` — reproduced numbers from compact partition smoke run
 - [x] `scoring/TARGETS.md`
 - [x] `scoring/CONSTRAINTS.md`
 - [x] `scoring/DIRECTION.md`
@@ -31,7 +31,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `scripts/run.sh`
 
 ## Environment
-- [x] `environment/container.def` — Ubuntu 22.04 with CUDA 12.1 toolkit installed at build time
+- [x] `environment/container.def` — Ubuntu 22.04 with CUDA 12.4 toolkit installed at build time
 - [x] `environment/setup.sh` — pip packages, separated from container.def
 
 ## Data
@@ -39,7 +39,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [ ] Pretrained models downloaded if needed — N/A (training from scratch)
 
 ## Milestones
-- [ ] `method_runs` — PENDING (official EZ-SP smoke job prepared)
+- [x] `method_runs` — compact sparse-convolution EZ-SP partition job completed end-to-end
 - [ ] `core_claim` — PENDING
 - [ ] `core_claim_plus` — PENDING
 - [ ] `secondary_claims` — PENDING

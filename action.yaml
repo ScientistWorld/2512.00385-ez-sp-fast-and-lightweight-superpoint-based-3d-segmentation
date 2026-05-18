@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry compact EZ-SP sparse-convolution partition reproduction after removing runtime setup-wrapper sourcing from scripts/run.sh."
+milestone: method_runs
+notes: "Tune compact EZ-SP partition run after successful method_runs: lower contour-prior merge regularization to reduce overmerging and rerun S3DIS Area 5 scoring."
