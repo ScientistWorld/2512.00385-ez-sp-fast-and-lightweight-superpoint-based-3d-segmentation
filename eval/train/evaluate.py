@@ -259,8 +259,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--class-names", nargs="+", default=None)
     parser.add_argument("--s3dis-fold", type=int, default=None, dest="s3dis_fold")
     parser.add_argument("--param-count-M", type=float, default=None, dest="param_count_M")
-    parser.add_argument("--throughput-Mpts", type=float, default=None, dest="throughput_Mpts")
-    parser.add_argument("--inference-time-s", type=float, default=None, dest="inference_time_s")
     parser.add_argument("--verbose", "-v", action="store_true")
     return parser
 
@@ -287,10 +285,6 @@ def main(argv: Optional[List[str]] = None) -> Dict[str, Any]:
     param_count = infer_param_count(args.pred_dir, args.param_count_M)
     if param_count is not None:
         metrics["param_count_M"] = param_count
-    if args.throughput_Mpts is not None:
-        metrics["throughput_Mpts"] = round(float(args.throughput_Mpts), 4)
-    if args.inference_time_s is not None:
-        metrics["inference_time_s"] = round(float(args.inference_time_s), 4)
 
     score_metrics = filter_reference_metrics(metrics, reference, experiment)
     if not score_metrics:

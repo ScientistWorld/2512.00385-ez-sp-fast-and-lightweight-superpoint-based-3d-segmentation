@@ -19,14 +19,12 @@ OUTPUT="/home/user/scoring/scores_test.json"
 TRAIN_SCORES="/home/user/scoring/scores_train.json"
 S3DIS_FOLD=""
 PARAM_COUNT_M=""
-THROUGHPUT_MPTS=""
-INFERENCE_TIME_S=""
 
 EVAL_ARGS=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --pred-dir|--experiment|--dataset|--split|--target-dir|--reference|--output|--method|--s3dis-fold|--param-count-M|--throughput-Mpts|--inference-time-s|--train-scores)
+        --pred-dir|--experiment|--dataset|--split|--target-dir|--reference|--output|--method|--s3dis-fold|--param-count-M|--train-scores)
             if [[ -z "${2:-}" ]]; then
                 echo "ERROR: $1 requires an argument" >&2
                 exit 1
@@ -42,8 +40,6 @@ while [[ $# -gt 0 ]]; do
                 --output) OUTPUT="$2" ;;
                 --s3dis-fold) S3DIS_FOLD="$2" ;;
                 --param-count-M) PARAM_COUNT_M="$2" ;;
-                --throughput-Mpts) THROUGHPUT_MPTS="$2" ;;
-                --inference-time-s) INFERENCE_TIME_S="$2" ;;
                 --train-scores) TRAIN_SCORES="$2" ;;
             esac
             shift 2
@@ -153,12 +149,6 @@ run_one() {
     fi
     if [[ -n "$PARAM_COUNT_M" ]]; then
         cmd+=(--param-count-M "$PARAM_COUNT_M")
-    fi
-    if [[ -n "$THROUGHPUT_MPTS" ]]; then
-        cmd+=(--throughput-Mpts "$THROUGHPUT_MPTS")
-    fi
-    if [[ -n "$INFERENCE_TIME_S" ]]; then
-        cmd+=(--inference-time-s "$INFERENCE_TIME_S")
     fi
     cmd+=("${EVAL_ARGS[@]}")
 
