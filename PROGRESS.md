@@ -60,7 +60,8 @@ Job 96d9077e-6f8 expanded the compact sparse-convolution EZ-SP partition path to
 **Job ddda7079-3a8 result**: Lower merge regularization improved oracle partition mIoU to 54.60 over four Area 5 rooms, with 0.062M parameters, but the result is still below baseline. The next run fixes biased train-room selection and uses `--reg 0.0`.
 **Job 4adf25d0-c4c result**: Balanced non-test training rooms plus zero extra merge regularization improved oracle partition mIoU to 78.63 with 0.062M parameters. A same-scale baseline is now needed to determine whether this supports the core claim on the compact setting.
 **Job a4187679-ed0 result**: The compact EZ-SP run scored 78.64 oracle mIoU against 72.58 for a matched-budget spatial grid baseline, both on four held-out Area 5 rooms. This reaches `core_claim` for the compact partition-quality setting.
-**Job 96d9077e-6f8 result**: The broader eight-room compact comparison scored EZ-SP at 77.13 oracle mIoU and the matched-budget grid baseline at 68.23 mIoU. This reaches `core_claim_plus`.
+**Job 96d9077e-6f8 result**: The broader eight-room compact comparison scored EZ-SP at 77.13 oracle mIoU and the matched-budget grid baseline at 68.23 mIoU. This verifies `core_claim` for the compact partition-quality reproduction.
+**Current submission**: Broaden the compact partition-quality run to 16 held-out Area 5 rooms with 8192 sampled points per room and a matched grid baseline target of 860 superpoints.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.

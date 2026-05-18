@@ -44,11 +44,11 @@ mkdir -p /home/user/checkpoints /home/user/logs /home/user/predictions/ezsp_part
 python3 /home/user/method/ezsp_lite/run_partition.py \
     --data-root /home/user/data/s3dis \
     --output-dir /home/user/predictions/ezsp_partition_area5 \
-    --train-rooms 20 \
-    --eval-rooms 8 \
+    --train-rooms 40 \
+    --eval-rooms 16 \
     --train-points 2048 \
-    --eval-points 4096 \
-    --epochs 12 \
+    --eval-points 8192 \
+    --epochs 24 \
     --voxel-size 0.03 \
     --reg 0.0 \
     --min-size 5 \
@@ -63,7 +63,7 @@ bash /home/user/scripts/evaluate.sh ezsp \
     --param-count-M 0.062
 
 echo "===== GRID PARTITION BASELINE (started at $(date)) ====="
-EVAL_ROOMS=8 EVAL_POINTS=4096 TARGET_SUPERPOINTS=430 \
+EVAL_ROOMS=16 EVAL_POINTS=8192 TARGET_SUPERPOINTS=860 \
     bash /home/user/scripts/baseline.sh grid_partition
 
 echo "===== DONE (finished at $(date)) ====="
