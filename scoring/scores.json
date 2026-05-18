@@ -3,27 +3,31 @@
     "s3dis_partition_area5": {
       "results": {
         "ezsp": {
-          "mIoU": 78.63,
+          "mIoU": 78.64,
           "param_count_M": 0.062
+        },
+        "grid_partition": {
+          "mIoU": 72.58,
+          "param_count_M": 0.0
         }
       }
     }
   },
   "_metadata": {
-    "last_method": "ezsp",
+    "last_method": "grid_partition",
     "last_experiment": "s3dis_partition_area5",
     "last_args": {
-      "pred_dir": "/home/user/predictions/ezsp_partition_area5",
+      "pred_dir": "/home/user/predictions/grid_partition_area5",
       "experiment": "s3dis_partition_area5",
       "dataset": "S3DIS",
       "split": "test",
       "target_dir": null,
       "reference": "/home/user/scoring/reference.json",
       "output": "/home/user/scoring/scores.json",
-      "method": "ezsp",
+      "method": "grid_partition",
       "class_names": null,
       "s3dis_fold": null,
-      "param_count_M": 0.062,
+      "param_count_M": 0.0,
       "throughput_Mpts": null,
       "verbose": false
     },
@@ -59,11 +63,11 @@
           "status": "BELOW_BASELINE",
           "weight": 0.1,
           "primary_metric": "mIoU",
-          "proposed_value": 78.63,
+          "proposed_value": 78.64,
           "best_baseline_value": 91.3,
           "beat_best": false,
           "scores": {
-            "mIoU": 78.63,
+            "mIoU": 78.64,
             "param_count_M": 0.062
           }
         }
