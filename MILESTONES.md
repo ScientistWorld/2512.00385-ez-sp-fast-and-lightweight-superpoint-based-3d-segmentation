@@ -29,3 +29,8 @@
 - Job `4f54bda6-617` broadened the denser compact partition-quality setting to 16 held-out S3DIS Area 5 rooms with 8192 sampled points per room.
 - EZ-SP scored 83.13 oracle mIoU with 0.062M parameters; the matched-budget grid partition baseline scored 76.38 oracle mIoU.
 - The learned transition-embedding and contour-prior partition pipeline remains ahead of the same-scale baseline on twice as many held-out rooms.
+
+### [2026-05-18 04:10] - core_claim_plus
+- Job `3b367793-fe4` repeated the 16-room denser setting with 24 transition-training epochs.
+- Training loss continued to fall, but rounded oracle mIoU stayed at 83.13 while the matched grid baseline stayed at 76.38.
+- The broader compact result is stable; the next run tests a small positive contour-prior merge weight instead of more optimization epochs.

@@ -50,7 +50,7 @@ python3 /home/user/method/ezsp_lite/run_partition.py \
     --eval-points 8192 \
     --epochs 24 \
     --voxel-size 0.03 \
-    --reg 0.0 \
+    --reg 0.001 \
     --min-size 5 \
     2>&1 | tee /home/user/logs/ezsp_partition_area5.log
 

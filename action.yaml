@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Repeat the 16-room denser compact EZ-SP partition-quality comparison with 24 transition-training epochs, then score against the same matched grid baseline."
+notes: "Run the 16-room 24-epoch compact EZ-SP partition comparison with a small positive contour-prior merge weight (--reg 0.001), then score against the same matched grid baseline."
