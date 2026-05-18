@@ -18,12 +18,12 @@
 
 | Experiment | Method | Metric | Result | Reference | Status |
 | --- | --- | ---: | ---: | ---: | --- |
-| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 83.13 | 93.9 | compact core claim plus |
+| `s3dis_partition_area5` | `ezsp` | oracle mIoU | 80.52 | 93.9 | compact core claim plus |
 | `s3dis_partition_area5` | `ezsp` | param_count_M | 0.062 | 0.058 | within lightweight regime |
 | `s3dis_partition_area5` | `grid_partition` | oracle mIoU | 76.38 | n/a | same-budget baseline |
 | `s3dis_partition_area5` | `grid_partition` | param_count_M | 0.000 | n/a | non-learned baseline |
 
-Job 4f54bda6-617 expanded the compact sparse-convolution EZ-SP partition path to a denser 16-room Area 5 setting with 131,072 sampled points. EZ-SP scored 83.13 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same superpoint count per room and scored with the same oracle majority-label evaluator, reached 76.38 mIoU. This supports `core_claim_plus` for the compact partition-stage reproduction, while remaining below the paper's full-scale partition results.
+Job 3009d42b-062 tested a small positive contour-prior merge weight on the denser 16-room Area 5 setting with 131,072 sampled points. EZ-SP scored 80.52 oracle mIoU with 0.062M parameters, while a matched-budget spatial grid partition baseline, tuned to roughly the same superpoint count per room and scored with the same oracle majority-label evaluator, reached 76.38 mIoU. This still supports `core_claim_plus` for the compact partition-stage reproduction, but the earlier zero-weight compact merge setting remains the stronger observed configuration at 83.13 mIoU.
 
 `reference.json` declares `grid_partition` as a local sanity-check baseline for this compact reproduction, but intentionally does not assign paper reference numbers to it because it is not reported in the paper.
 
@@ -65,7 +65,8 @@ Job 4f54bda6-617 expanded the compact sparse-convolution EZ-SP partition path to
 **Job 3d5638d1-d78 result**: The denser eight-room compact comparison completed in about six minutes and improved EZ-SP to 84.92 oracle mIoU against 77.83 for the matched grid baseline. This restores `core_claim_plus`.
 **Job 4f54bda6-617 result**: The 16-room denser compact comparison completed in about four minutes and scored EZ-SP at 83.13 oracle mIoU against 76.38 for the matched grid baseline over 131,072 evaluated points. This keeps `core_claim_plus` on a broader held-out subset.
 **Job 3b367793-fe4 result**: Extending the same 16-room run from 12 to 24 transition-training epochs reduced training loss from 0.3626 to 0.3164 but left rounded oracle mIoU unchanged at 83.13 against the 76.38 grid baseline. This suggests the compact setting is limited more by the partition merge configuration than by transition-loss optimization length.
-**Current submission**: Keep the 16-room, 24-epoch setting and add a small positive contour-prior merge weight (`--reg 0.001`) so the follow-up exercises the paper's learned-boundary merge gain beyond minimum-size cleanup.
+**Job 3009d42b-062 result**: Adding a small positive contour-prior merge weight (`--reg 0.001`) reduced EZ-SP to 80.52 oracle mIoU while keeping it above the 76.38 matched grid baseline. The compact reproduction is sensitive to this merge weight, and the best validated broad setting remains `--reg 0.0`.
+**Current submission**: Re-run the validated 16-room, 24-epoch compact setting with `--reg 0.0` so the final score artifact returns to the stronger documented configuration.
 **Pending**: Need compute-node confirmation that CUDA extensions compile successfully for the full official path.
 **Pending**: Full 6-fold semantic training is likely outside budget; the first core-claim target is fold-5 partition quality on S3DIS.
 **Current job note**: The default setup path is now lightweight to avoid the previous 20-minute CUDA extension build timeout. Full official dependencies remain available behind `EZSP_SETUP_MODE=full`.

@@ -34,3 +34,8 @@
 - Job `3b367793-fe4` repeated the 16-room denser setting with 24 transition-training epochs.
 - Training loss continued to fall, but rounded oracle mIoU stayed at 83.13 while the matched grid baseline stayed at 76.38.
 - The broader compact result is stable; the next run tests a small positive contour-prior merge weight instead of more optimization epochs.
+
+### [2026-05-18 04:22] - core_claim_plus
+- Job `3009d42b-062` tested a small positive contour-prior merge weight on the 16-room denser setting.
+- EZ-SP scored 80.52 oracle mIoU against the matched grid baseline at 76.38, so the core effect remains but the positive merge weight degraded the compact setting.
+- The validated zero-weight compact merge configuration remains the best broad setting observed at 83.13 mIoU and is being restored for the final scored artifact.
