@@ -1,0 +1,5 @@
+# Large or regenerable red-team artifacts
+_cache/
+_state/
+*/out/
+*.npy
