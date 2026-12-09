@@ -1,4 +1,4 @@
-"""Handcrafted point features (for the paper's ablation A only).
+"""Handcrafted point features (the paper's ablation A) and CNN inputs.
 
 Ablation A replaces the learned CNN embedding by handcrafted geometric
 features (Demantke et al.): local-covariance linearity, planarity,
@@ -34,3 +34,16 @@ def handcrafted_features(coords: torch.Tensor, rgb: torch.Tensor, radius: int = 
     geo = torch.stack([linearity, planarity, scattering, verticality], dim=1)
     geo = torch.where((cnt >= 4)[:, None], geo, torch.zeros_like(geo))
     return torch.cat([rgb.double(), geo], dim=1).float()
+
+
+IN_DIMS = {"rgb": 3, "rgb_geo": 7}
+
+
+def cnn_input(coords: torch.Tensor, rgb: torch.Tensor, kind: str = "rgb") -> torch.Tensor:
+    """Per-voxel CNN input. "rgb" (paper): colour in [0, 1]. "rgb_geo"
+    (variant): colour + the four local geometric descriptors above."""
+    if kind == "rgb":
+        return rgb
+    if kind == "rgb_geo":
+        return handcrafted_features(coords, rgb)
+    raise ValueError(kind)

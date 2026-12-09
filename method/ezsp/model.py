@@ -18,6 +18,50 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
+from method.ezsp.graph import OFFSETS_3x3x3
+
+
+def _opposite(offs: torch.Tensor) -> torch.Tensor:
+    """opp[k] = index of the offset -offs[k] in the same offset table."""
+    lut = {tuple(o): i for i, o in enumerate(offs.tolist())}
+    return torch.tensor([lut[tuple(-x for x in o)] for o in offs.tolist()], dtype=torch.long)
+
+
+OPP_3x3x3 = _opposite(OFFSETS_3x3x3)
+
+
+class _NeighbourGather(torch.autograd.Function):
+    """out[q, k] = x[nbr[q, k]] (zero where nbr = -1).
+
+    The neighbour relation is symmetric: nbr[q, k] = p  <=>  nbr[p, opp(k)] = q.
+    The gradient is therefore itself a gather,
+        dx[p] = sum_k dout[nbr[p, opp(k)], k],
+    which is exact, deterministic and avoids the scatter-add that autograd
+    would otherwise emit (all missing neighbours would pile onto one row)."""
+
+    @staticmethod
+    def forward(ctx, x, nbr, opp):
+        valid = (nbr >= 0).unsqueeze(-1).to(x.dtype)
+        ctx.save_for_backward(nbr, opp)
+        return x[nbr.clamp(min=0)] * valid
+
+    @staticmethod
+    def backward(ctx, g):
+        nbr, opp = ctx.saved_tensors
+        src = nbr[:, opp]                                   # (N, K)
+        valid = (src >= 0).unsqueeze(-1).to(g.dtype)
+        k = torch.arange(src.shape[1], device=src.device)
+        gx = (g[src.clamp(min=0), k[None, :]] * valid).sum(1)
+        return gx, None, None
+
+
+def neighbour_gather(x: torch.Tensor, nbr: torch.Tensor) -> torch.Tensor:
+    if not (torch.is_grad_enabled() and x.requires_grad):
+        valid = (nbr >= 0).unsqueeze(-1).to(x.dtype)
+        return x[nbr.clamp(min=0)] * valid
+    assert nbr.shape[1] == OPP_3x3x3.numel(), "nbr must follow OFFSETS_3x3x3"
+    return _NeighbourGather.apply(x, nbr, OPP_3x3x3.to(nbr.device))
+
 
 class SubmanifoldConv3d(nn.Module):
     def __init__(self, cin: int, cout: int, kernel_volume: int = 27):
@@ -29,10 +73,20 @@ class SubmanifoldConv3d(nn.Module):
         nn.init.uniform_(self.weight, -bound, bound)
 
     def forward(self, x: torch.Tensor, nbr: torch.Tensor) -> torch.Tensor:
-        # nbr: (N, 27) neighbour indices, -1 where the voxel is empty
-        valid = (nbr >= 0).unsqueeze(-1).to(x.dtype)
-        gathered = x[nbr.clamp(min=0)] * valid          # (N, 27, cin)
+        # nbr: (N, 27) neighbour indices in OFFSETS_3x3x3 order, -1 where empty
+        gathered = neighbour_gather(x, nbr)             # (N, 27, cin)
         return gathered.reshape(x.shape[0], -1) @ self.weight + self.bias
+
+
+def _group_norm(x: torch.Tensor, gn: nn.GroupNorm) -> torch.Tensor:
+    """GroupNorm over all voxels of one cloud, x: (N, C). Same parameters and
+    statistics as nn.GroupNorm on (1, C, N), without the transposes."""
+    n, c = x.shape
+    xg = x.view(n, gn.num_groups, c // gn.num_groups)
+    mean = xg.mean(dim=(0, 2), keepdim=True)
+    var = xg.var(dim=(0, 2), unbiased=False, keepdim=True)
+    xg = (xg - mean) * torch.rsqrt(var + gn.eps)
+    return xg.reshape(n, c) * gn.weight + gn.bias
 
 
 class TransitionCNN(nn.Module):
@@ -49,8 +103,7 @@ class TransitionCNN(nn.Module):
             x = conv(x, nbr)
             if i < len(self.norms):
                 # GroupNorm statistics over all voxels of the cloud
-                x = self.norms[i](x.t().unsqueeze(0)).squeeze(0).t()
-                x = F.leaky_relu(x)
+                x = F.leaky_relu(_group_norm(x, self.norms[i]))
         return x
 
 

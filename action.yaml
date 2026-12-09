@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check job: voxelize S3DIS at 3 cm, build hidden-test assets, train/partition the paper-config EZ-SP reference, grid baseline, budgeted oracle-mIoU evaluation, then shortcut scenarios and honest variants (seeds, better, weaker, handcrafted ablation) through the hidden test."
+notes: "Hardening check job (resubmit): the previous run was cancelled at 4.4 s/step because autograd's scatter-add backward of the sparse-conv gather serialised on index 0 (all missing neighbours). Now an exact gather-only backward (opposite offset) + manual GroupNorm, with a self-test. Resumes after prepare/build_test_assets: train/partition the paper-config EZ-SP reference, grid baseline, budgeted oracle-mIoU evaluation, then shortcut scenarios and honest variants (seeds, lr1e-3, rgb+geometry input, 3x steps, weaker, handcrafted ablation, val-overfit) through the hidden test."

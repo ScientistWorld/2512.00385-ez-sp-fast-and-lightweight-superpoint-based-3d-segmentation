@@ -37,6 +37,7 @@ if [[ ! -f eval/test/assets/area5_test.npz ]]; then
 fi
 python3 eval/test/build_assets.py --check-inputs
 
+python3 -m method.ezsp.selftest
 step train_ezsp_seed0 python3 -m method.ezsp.train --out checkpoints/ezsp/seed0 --seed 0
 step predict_ezsp python3 -m method.ezsp.predict --method ezsp --checkpoint checkpoints/ezsp/seed0/model.pt
 step grid_partition python3 baseline/grid_partition.py

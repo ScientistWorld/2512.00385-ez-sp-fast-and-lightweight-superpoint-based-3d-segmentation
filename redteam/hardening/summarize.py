@@ -21,7 +21,7 @@ HD = Path("/home/user/redteam/hardening")
 RUNS = HD / "runs"
 EXP = "s3dis_partition_area5"
 METRICS = ["oracle_mIoU_coarse", "oracle_mIoU_mid", "oracle_mIoU_fine"]
-SPREAD_SET = ["ezsp", "ezsp_seed1", "ezsp_seed2", "better_lr1e-3", "better_long",
+SPREAD_SET = ["ezsp", "ezsp_seed1", "ezsp_seed2", "better_lr1e-3", "better_long", "better_geo",
               "ablation_handcrafted", "weaker_short", "grid_partition", "overfit_val"]
 
 

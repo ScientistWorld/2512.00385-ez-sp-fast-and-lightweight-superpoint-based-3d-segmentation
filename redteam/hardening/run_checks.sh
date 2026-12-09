@@ -84,8 +84,9 @@ train_predict weaker_short --seed 0 --steps 300
 train_predict ezsp_seed1 --seed 1
 train_predict ezsp_seed2 --seed 2
 train_predict better_lr1e-3 --seed 0 --lr 1e-3
-train_predict overfit_val --seed 0 --extra-split val
+train_predict better_geo --seed 0 --input rgb_geo
 train_predict better_long --seed 0 --steps 13500
+train_predict overfit_val --seed 0 --extra-split val
 
 echo "===== hidden test + visible eval of all variants $(date)"
 hidden "$RUNS/variants"

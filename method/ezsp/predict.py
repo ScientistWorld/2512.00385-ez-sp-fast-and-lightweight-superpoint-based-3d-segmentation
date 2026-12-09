@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from data.s3dis_tools.benchmark import LEVELS, budget, load_room, split_rooms  # noqa: E402
-from method.ezsp.features import handcrafted_features  # noqa: E402
+from method.ezsp.features import IN_DIMS, cnn_input, handcrafted_features  # noqa: E402
 from method.ezsp.graph import OFFSETS_3x3x3, knn_edges, neighbor_table  # noqa: E402
 from method.ezsp.model import TransitionCNN, parameter_count  # noqa: E402
 from method.ezsp.partition import concat_graphs, fit_budget, merge, voxel_graph  # noqa: E402
@@ -46,6 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--knn", type=int, default=8)
     p.add_argument("--width", type=int, default=32)
     p.add_argument("--depth", type=int, default=3)
+    p.add_argument("--input", choices=["rgb", "rgb_geo"], default=None,
+                   help="CNN input; default: the one recorded in the checkpoint's config.json, else rgb")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--pred-root", default=str(ROOT / "predictions"))
     return p
@@ -92,7 +94,13 @@ def main(argv=None) -> None:
     info = {"method": args.method, "features": args.features, "reg": args.reg,
             "min_size_level1": args.min_size, "knn": args.knn}
     if args.features == "cnn":
-        model = TransitionCNN(in_dim=3, width=args.width, out_dim=32, depth=args.depth).to(dev)
+        if args.input is None:
+            cfg = Path(args.checkpoint).with_name("config.json") if args.checkpoint else None
+            args.input = (json.loads(cfg.read_text()).get("input", "rgb")
+                          if cfg is not None and cfg.exists() else "rgb")
+        info["input"] = args.input
+        model = TransitionCNN(in_dim=IN_DIMS[args.input], width=args.width, out_dim=32,
+                              depth=args.depth).to(dev)
         if args.checkpoint:
             model.load_state_dict(torch.load(args.checkpoint, map_location=dev))
         model.eval()
@@ -100,7 +108,7 @@ def main(argv=None) -> None:
         info["checkpoint"] = args.checkpoint
 
         def embed(coords, rgb, nbr):
-            return model(rgb, nbr)
+            return model(cnn_input(coords, rgb, args.input), nbr)
     else:
         info["parameters"] = 0
 

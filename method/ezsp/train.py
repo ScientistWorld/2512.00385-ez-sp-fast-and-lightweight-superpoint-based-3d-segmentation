@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from data.s3dis_tools.benchmark import load_room, split_rooms, VOXEL_SIZE  # noqa: E402
 from method.ezsp.graph import OFFSETS_3x3x3, knn_edges, neighbor_table  # noqa: E402
+from method.ezsp.features import cnn_input  # noqa: E402
 from method.ezsp.loss import transition_loss  # noqa: E402
 from method.ezsp.model import TransitionCNN, parameter_count  # noqa: E402
 
@@ -47,6 +48,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--knn", type=int, default=8)
     p.add_argument("--width", type=int, default=32)
     p.add_argument("--depth", type=int, default=3)
+    p.add_argument("--input", choices=["rgb", "rgb_geo"], default="rgb",
+                   help="CNN input: colour (paper, official partition_hf=[rgb]) or colour + "
+                        "local geometric descriptors (a variant)")
     p.add_argument("--max-rooms", type=int, default=0, help="debug: use only the first N train rooms")
     p.add_argument("--extra-split", default=None,
                    help="also train on this labelled split (e.g. val: overfits the visible evaluation)")
@@ -70,14 +74,15 @@ def main(argv=None) -> None:
     rooms = []
     for n in names:
         r = load_room(n)
-        rooms.append((
-            torch.from_numpy(r["coords"]).long().to(dev),
-            torch.from_numpy(r["rgb"]).float().div_(255.0).to(dev),
-            torch.from_numpy(r["labels"]).long().to(dev),
-        ))
+        coords = torch.from_numpy(r["coords"]).long().to(dev)
+        rgb = torch.from_numpy(r["rgb"]).float().div_(255.0).to(dev)
+        with torch.no_grad():
+            feats = cnn_input(coords, rgb, args.input)   # computed on the full room
+        rooms.append((coords, feats, torch.from_numpy(r["labels"]).long().to(dev)))
     print(f"[train] {len(rooms)} rooms, {sum(c.shape[0] for c, _, _ in rooms)} voxels on {dev}", flush=True)
 
-    model = TransitionCNN(in_dim=3, width=args.width, out_dim=32, depth=args.depth).to(dev)
+    in_dim = rooms[0][1].shape[1]
+    model = TransitionCNN(in_dim=in_dim, width=args.width, out_dim=32, depth=args.depth).to(dev)
     print(f"[train] parameters: {parameter_count(model)}", flush=True)
     if args.steps == 0:
         torch.save(model.state_dict(), out / "model.pt")
@@ -90,7 +95,7 @@ def main(argv=None) -> None:
     for step in range(args.steps):
         opt.zero_grad(set_to_none=True)
         for _ in range(args.crops_per_step):
-            coords, rgb, labels = rooms[int(rng.integers(len(rooms)))]
+            coords, feats, labels = rooms[int(rng.integers(len(rooms)))]
             centre = coords[int(rng.integers(coords.shape[0]))]
             keep = ((coords - centre).float() ** 2).sum(1) <= r_vox2
             c = coords[keep].clone()
@@ -103,7 +108,7 @@ def main(argv=None) -> None:
                 c[:, 1] = -c[:, 1]
             c = c - c.min(dim=0).values
             nbr = neighbor_table(c, OFFSETS_3x3x3)
-            emb = model(rgb[keep], nbr)
+            emb = model(feats[keep], nbr)
             u, v = knn_edges(c, k=args.knn, nbr26=nbr[:, 1:])
             loss = transition_loss(emb, labels[keep], u, v, rho_intra=args.rho_intra,
                                    tau=args.tau, gamma=args.gamma)
@@ -112,9 +117,12 @@ def main(argv=None) -> None:
             (loss / args.crops_per_step).backward()
             run.append(float(loss.detach()))
         opt.step()
+        if step + 1 in (1, 10, 50):
+            print(f"[train] step {step + 1}: {time.time() - t0:.1f}s elapsed, "
+                  f"last crop {int(c.shape[0])} voxels", flush=True)
         if (step + 1) % args.log_every == 0 or step + 1 == args.steps:
             m = float(np.mean(run)) if run else float("nan")
-            log.append({"step": step + 1, "loss": m})
+            log.append({"step": step + 1, "loss": m, "seconds": round(time.time() - t0, 1)})
             print(f"[train] step {step + 1}/{args.steps} loss {m:.4f} ({time.time() - t0:.0f}s)", flush=True)
             run = []
     torch.save(model.state_dict(), out / "model.pt")
