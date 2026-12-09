@@ -1,0 +1,91 @@
+{
+ "experiments": {
+  "s3dis_partition_area5": {
+   "slice": "test",
+   "results": {
+    "vbetter_geo_s3": {
+     "oracle_mIoU_coarse": 82.31,
+     "oracle_mIoU_mid": 90.62,
+     "oracle_mIoU_fine": 94.33
+    },
+    "vprobe_tiny_s3": {
+     "oracle_mIoU_coarse": 75.52,
+     "oracle_mIoU_mid": 87.95,
+     "oracle_mIoU_fine": 93.07
+    },
+    "vref_s3": {
+     "oracle_mIoU_coarse": 81.91,
+     "oracle_mIoU_mid": 89.72,
+     "oracle_mIoU_fine": 94.22
+    }
+   }
+  }
+ },
+ "_metadata": {
+  "slice": "test",
+  "rooms": 68,
+  "voxels": 9316769,
+  "budgets": {
+   "coarse": 8626,
+   "mid": 25879,
+   "fine": 77639
+  },
+  "voxels_per_superpoint": {
+   "coarse": 1080,
+   "mid": 360,
+   "fine": 120
+  },
+  "diagnostics": {
+   "vbetter_geo_s3": {
+    "status": "ok",
+    "superpoints": {
+     "coarse": 8624,
+     "mid": 25863,
+     "fine": 77611
+    },
+    "budgets": {
+     "coarse": 8626,
+     "mid": 25879,
+     "fine": 77639
+    }
+   },
+   "vprobe_tiny_s3": {
+    "status": "ok",
+    "superpoints": {
+     "coarse": 8622,
+     "mid": 25730,
+     "fine": 76813
+    },
+    "budgets": {
+     "coarse": 8626,
+     "mid": 25879,
+     "fine": 77639
+    }
+   },
+   "vref_s3": {
+    "status": "ok",
+    "superpoints": {
+     "coarse": 8623,
+     "mid": 25777,
+     "fine": 77370
+    },
+    "budgets": {
+     "coarse": 8626,
+     "mid": 25879,
+     "fine": 77639
+    }
+   },
+   "ezsp": {
+    "status": "failed",
+    "superpoints": {},
+    "budgets": {
+     "coarse": 8626,
+     "mid": 25879,
+     "fine": 77639
+    },
+    "reason": "no prediction directory"
+   }
+  }
+ },
+ "_review_note": "the ezsp slot was empty in this predictions root (worst values) and is dropped; the stored ezsp is in vstored_test.json"
+}

@@ -1,0 +1,62 @@
+{
+  "experiments": {
+    "s3dis_partition_area5": {
+      "slice": "test",
+      "results": {
+        "ezsp": {
+          "oracle_mIoU_coarse": 80.14,
+          "oracle_mIoU_mid": 90.0,
+          "oracle_mIoU_fine": 94.25
+        },
+        "grid_partition": {
+          "oracle_mIoU_coarse": 49.47,
+          "oracle_mIoU_mid": 63.79,
+          "oracle_mIoU_fine": 78.46
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "slice": "test",
+    "rooms": 68,
+    "voxels": 9316769,
+    "budgets": {
+      "coarse": 8626,
+      "mid": 25879,
+      "fine": 77639
+    },
+    "voxels_per_superpoint": {
+      "coarse": 1080,
+      "mid": 360,
+      "fine": 120
+    },
+    "diagnostics": {
+      "ezsp": {
+        "status": "ok",
+        "superpoints": {
+          "coarse": 8617,
+          "mid": 25784,
+          "fine": 76846
+        },
+        "budgets": {
+          "coarse": 8626,
+          "mid": 25879,
+          "fine": 77639
+        }
+      },
+      "grid_partition": {
+        "status": "ok",
+        "superpoints": {
+          "coarse": 8596,
+          "mid": 25776,
+          "fine": 76502
+        },
+        "budgets": {
+          "coarse": 8626,
+          "mid": 25879,
+          "fine": 77639
+        }
+      }
+    }
+  }
+}
