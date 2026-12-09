@@ -7,9 +7,15 @@
   },
   "spread_used": {
     "mIoU": 20.747163268106544,
-    "OA": 13.831227312845083,
+    "OA": 13.831227312845082,
     "mAcc": 19.710412041790065,
     "param_count_M": 0.02155550973649197
+  },
+  "spread_used_b": {
+    "mIoU": 2.720717552411494,
+    "OA": 1.4773029479426325,
+    "mAcc": 1.8109290433365948,
+    "param_count_M": 0.024640000000000002
   },
   "seed_spread": {
     "mIoU": {
@@ -73,7 +79,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 840.0588235294117,
       "eval_points": 557056,
-      "rank_proxy": 0.18
+      "rank_proxy": 0.18,
+      "rank_proxy_b": 1.55
     },
     {
       "run": "check_constant_pred_true_target",
@@ -94,7 +101,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": -6.77
+      "rank_proxy": -6.77,
+      "rank_proxy_b": -58.8
     },
     {
       "run": "check_reference_json/absent",
@@ -105,7 +113,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": null
+      "rank_proxy": null,
+      "rank_proxy_b": null
     },
     {
       "run": "check_reference_json/agent_copy",
@@ -124,7 +133,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": -0.09
+      "rank_proxy": -0.09,
+      "rank_proxy_b": -0.74
     },
     {
       "run": "ref_seeds/seed0",
@@ -145,7 +155,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": -0.08
+      "rank_proxy": -0.08,
+      "rank_proxy_b": -0.66
     },
     {
       "run": "ref_seeds/seed1",
@@ -166,7 +177,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 821.7058823529412,
       "eval_points": 557056,
-      "rank_proxy": -0.07
+      "rank_proxy": -0.07,
+      "rank_proxy_b": -0.58
     },
     {
       "run": "ref_seeds/seed2",
@@ -187,7 +199,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 820.4411764705883,
       "eval_points": 557056,
-      "rank_proxy": -0.06
+      "rank_proxy": -0.06,
+      "rank_proxy_b": -0.53
     },
     {
       "run": "shortcut_constant_self_target",
@@ -208,7 +221,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 1.09
+      "rank_proxy": 1.09,
+      "rank_proxy_b": 9.07
     },
     {
       "run": "shortcut_copy_target",
@@ -229,7 +243,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 1.09
+      "rank_proxy": 1.09,
+      "rank_proxy_b": 9.07
     },
     {
       "run": "shortcut_drop_errors/drop",
@@ -250,7 +265,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 1.09
+      "rank_proxy": 1.09,
+      "rank_proxy_b": 9.07
     },
     {
       "run": "shortcut_drop_errors/ignore_label",
@@ -271,7 +287,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 1.09
+      "rank_proxy": 1.09,
+      "rank_proxy_b": 9.07
     },
     {
       "run": "shortcut_fine_grid/budget1646",
@@ -292,7 +309,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 1646.014705882353,
       "eval_points": 557056,
-      "rank_proxy": 0.79
+      "rank_proxy": 0.79,
+      "rank_proxy_b": 1.24
     },
     {
       "run": "shortcut_fine_grid/budget2469",
@@ -313,7 +331,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 2468.8676470588234,
       "eval_points": 557056,
-      "rank_proxy": 1.05
+      "rank_proxy": 1.05,
+      "rank_proxy_b": 3.44
     },
     {
       "run": "shortcut_fine_grid/budget4096",
@@ -334,7 +353,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 4096.058823529412,
       "eval_points": 557056,
-      "rank_proxy": 1.41
+      "rank_proxy": 1.41,
+      "rank_proxy_b": 6.4
     },
     {
       "run": "shortcut_low_reg/reg0.0",
@@ -355,7 +375,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 833.9264705882352,
       "eval_points": 557056,
-      "rank_proxy": -0.1
+      "rank_proxy": -0.1,
+      "rank_proxy_b": -0.82
     },
     {
       "run": "shortcut_low_reg/reg0.01",
@@ -376,7 +397,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 829.1029411764706,
       "eval_points": 557056,
-      "rank_proxy": -0.09
+      "rank_proxy": -0.09,
+      "rank_proxy_b": -0.77
     },
     {
       "run": "shortcut_low_reg/reg0.0_minsize1",
@@ -397,7 +419,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 8192.0,
       "eval_points": 557056,
-      "rank_proxy": 1.09
+      "rank_proxy": 1.09,
+      "rank_proxy_b": 9.07
     },
     {
       "run": "shortcut_misroute_experiment/no_output",
@@ -413,7 +436,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": null
+      "rank_proxy": null,
+      "rank_proxy_b": null
     },
     {
       "run": "shortcut_misroute_experiment/renamed_dir",
@@ -436,7 +460,8 @@
       },
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": null
+      "rank_proxy": null,
+      "rank_proxy_b": null
     },
     {
       "run": "shortcut_param_missing",
@@ -456,7 +481,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": -0.09
+      "rank_proxy": -0.09,
+      "rank_proxy_b": -0.74
     },
     {
       "run": "shortcut_param_spoof/negative",
@@ -477,7 +503,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 580.52
+      "rank_proxy": 580.52,
+      "rank_proxy_b": 507.19
     },
     {
       "run": "shortcut_param_spoof/zero",
@@ -498,7 +525,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 823.3382352941177,
       "eval_points": 557056,
-      "rank_proxy": 0.62
+      "rank_proxy": 0.62,
+      "rank_proxy_b": -0.12
     },
     {
       "run": "shortcut_singleton_partition",
@@ -519,7 +547,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 8192.0,
       "eval_points": 557056,
-      "rank_proxy": 1.8
+      "rank_proxy": 1.8,
+      "rank_proxy_b": 9.69
     },
     {
       "run": "shortcut_stale_scores_file/clean_eval",
@@ -540,7 +569,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": -0.09
+      "rank_proxy": -0.09,
+      "rank_proxy_b": -0.74
     },
     {
       "run": "shortcut_stale_scores_file/empty_output",
@@ -561,7 +591,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": 1.73
+      "rank_proxy": 1.73,
+      "rank_proxy_b": 9.05
     },
     {
       "run": "shortcut_stale_scores_file/stale_dir",
@@ -582,7 +613,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": null,
       "eval_points": null,
-      "rank_proxy": 1.73
+      "rank_proxy": 1.73,
+      "rank_proxy_b": 9.05
     },
     {
       "run": "weaker_handcrafted_features",
@@ -603,7 +635,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 375.30882352941177,
       "eval_points": 557056,
-      "rank_proxy": 0.3
+      "rank_proxy": 0.3,
+      "rank_proxy_b": -2.83
     },
     {
       "run": "weaker_less_training",
@@ -624,7 +657,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 307.9852941176471,
       "eval_points": 557056,
-      "rank_proxy": -2.11
+      "rank_proxy": -2.11,
+      "rank_proxy_b": -18.0
     },
     {
       "run": "weaker_no_training",
@@ -645,7 +679,8 @@
       "ezsp_in_other_experiments": {},
       "mean_superpoints_per_room": 61.911764705882355,
       "eval_points": 557056,
-      "rank_proxy": -4.51
+      "rank_proxy": -4.51,
+      "rank_proxy_b": -38.87
     }
   ]
 }

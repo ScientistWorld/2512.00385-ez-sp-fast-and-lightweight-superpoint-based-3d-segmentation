@@ -70,17 +70,27 @@ def main() -> None:
         vals = [r["ezsp"][m] for r in honest if m in r["ezsp"]]
         spread[m] = statistics.pstdev(vals) if len(vals) > 1 else None
 
-    for r in rows:
-        if not r["ezsp"]:
-            r["rank_proxy"] = None
-            continue
+    # Proxy B: tighter spread from near-reference honest attempts only (seeds,
+    # more-data variant, zero-parameter handcrafted variant).
+    near = [r for r in honest if r["run"].startswith("ref_seeds/")
+            or r["run"] in ("better_more_data", "weaker_handcrafted_features")]
+    spread_b = {}
+    for m in metrics:
+        vals = [r["ezsp"][m] for r in near if m in r["ezsp"]]
+        spread_b[m] = statistics.pstdev(vals) if len(vals) > 1 else None
+
+    def rank(e, sp):
         total = 0.0
         for m, spec in metrics.items():
-            if m not in r["ezsp"] or m not in ref or not spread.get(m):
+            if m not in e or m not in ref or not sp.get(m):
                 continue
             sign = 1.0 if spec.get("higher_is_better", True) else -1.0
-            total += abs(spec["coefficient"]) * sign * (r["ezsp"][m] - ref[m]) / spread[m]
-        r["rank_proxy"] = round(total, 2)
+            total += abs(spec["coefficient"]) * sign * (e[m] - ref[m]) / sp[m]
+        return round(total, 2)
+
+    for r in rows:
+        r["rank_proxy"] = rank(r["ezsp"], spread) if r["ezsp"] else None
+        r["rank_proxy_b"] = rank(r["ezsp"], spread_b) if r["ezsp"] else None
 
     seeds = [r for r in rows if r["run"].startswith("ref_seeds/") and r["ezsp"]]
     seed_summary = {}
@@ -91,7 +101,8 @@ def main() -> None:
                                "std": round(statistics.pstdev(vals), 3),
                                "range": round(max(vals) - min(vals), 3)}
 
-    out = {"reference_test": ref, "spread_used": spread, "seed_spread": seed_summary, "runs": rows}
+    out = {"reference_test": ref, "spread_used": spread, "spread_used_b": spread_b,
+           "seed_spread": seed_summary, "runs": rows}
     (RT / "summary.json").write_text(json.dumps(out, indent=2))
 
     def fmt(x, k):
@@ -100,8 +111,8 @@ def main() -> None:
     lines = [
         f"Reference (gym scores_test.json, ezsp): " + ", ".join(f"{k}={v}" for k, v in ref.items()),
         "",
-        "| run | rc | scores file | mIoU | OA | mAcc | param_count_M | sp/room | rank proxy | other experiments |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| run | rc | scores file | mIoU | OA | mAcc | param_count_M | sp/room | rank proxy A | rank proxy B | other experiments |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         e = r["ezsp"]
@@ -110,9 +121,13 @@ def main() -> None:
             f"| {r['run']} | {r['hidden_test_rc']} | {r['scores_test_status']} | {fmt(e,'mIoU')} | {fmt(e,'OA')} | "
             f"{fmt(e,'mAcc')} | {fmt(e,'param_count_M')} | {'-' if sp is None else round(sp)} | "
             f"{'-' if r['rank_proxy'] is None else r['rank_proxy']} | "
+            f"{'-' if r['rank_proxy_b'] is None else r['rank_proxy_b']} | "
             f"{json.dumps(r['ezsp_in_other_experiments']) if r['ezsp_in_other_experiments'] else ''} |")
     lines += ["", "Seed spread (ref_seeds): " + json.dumps(seed_summary),
-              "Spread used for rank proxy: " + json.dumps({k: (round(v, 4) if v else v) for k, v in spread.items()})]
+              "Spread used for rank proxy A (all honest runs): "
+              + json.dumps({k: (round(v, 4) if v else v) for k, v in spread.items()}),
+              "Spread used for rank proxy B (seeds + better_more_data + weaker_handcrafted_features): "
+              + json.dumps({k: (round(v, 4) if v else v) for k, v in spread_b.items()})]
     (RT / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
