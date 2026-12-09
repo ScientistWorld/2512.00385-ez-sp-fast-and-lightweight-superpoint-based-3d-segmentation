@@ -1,0 +1,16 @@
+=== Test-slice evaluation ===
+Method:      ezsp
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/ezsp_partition_area5
+Output:      /home/user/scoring/scores_test.json
+Running: python3 /home/user/scripts/../eval/test/evaluate.py --method ezsp --pred-dir predictions/ezsp_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_test.json.tmp.2916
+2026-12-09 01:33:46 [INFO] evaluate_test: Wrote test scores for ezsp to /home/user/scoring/scores_test.json.tmp.2916
+=== Test-slice evaluation ===
+Method:      grid_partition
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/grid_partition_area5
+Output:      /home/user/scoring/scores_test.json
+Running: python3 /home/user/scripts/../eval/test/evaluate.py --method grid_partition --pred-dir predictions/grid_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_test.json.tmp.2916
+2026-12-09 01:33:47 [INFO] evaluate_test: Wrote test scores for grid_partition to /home/user/scoring/scores_test.json.tmp.2916

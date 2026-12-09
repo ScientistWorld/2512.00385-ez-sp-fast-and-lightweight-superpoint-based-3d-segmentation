@@ -1,0 +1,9 @@
+{
+  "method": "handcrafted_feature_partition",
+  "parameter_count": 0,
+  "regularization": 0.02,
+  "min_size": 5,
+  "n_rooms": 68,
+  "mean_superpoints_per_room": 375.30882352941177,
+  "total_points": 557056
+}

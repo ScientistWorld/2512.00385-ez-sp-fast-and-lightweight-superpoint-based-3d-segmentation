@@ -1,0 +1,25 @@
+epoch=1 transition_loss=2.1538
+epoch=2 transition_loss=1.3709
+epoch=3 transition_loss=0.8989
+epoch=4 transition_loss=0.6365
+epoch=5 transition_loss=0.4846
+epoch=6 transition_loss=0.4212
+epoch=7 transition_loss=0.4087
+epoch=8 transition_loss=0.3933
+epoch=9 transition_loss=0.3889
+epoch=10 transition_loss=0.3772
+epoch=11 transition_loss=0.3751
+epoch=12 transition_loss=0.3627
+epoch=13 transition_loss=0.3588
+epoch=14 transition_loss=0.3452
+epoch=15 transition_loss=0.3387
+epoch=16 transition_loss=0.3418
+epoch=17 transition_loss=0.3355
+epoch=18 transition_loss=0.3332
+epoch=19 transition_loss=0.3228
+epoch=20 transition_loss=0.3243
+epoch=21 transition_loss=0.3188
+epoch=22 transition_loss=0.3204
+epoch=23 transition_loss=0.3209
+epoch=24 transition_loss=0.3162
+method_seconds=86

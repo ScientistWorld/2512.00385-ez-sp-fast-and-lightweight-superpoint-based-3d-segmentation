@@ -1,0 +1,15 @@
+=== Train-slice evaluation ===
+Method:      ezsp
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/ezsp_partition_area5
+Output:      /home/user/scoring/scores_train.json
+Running: python3 /home/user/scripts/../eval/train/evaluate.py --method ezsp --pred-dir predictions/ezsp_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_train.json.tmp.1361
+Traceback (most recent call last):
+  File "/home/user/scripts/../eval/train/evaluate.py", line 324, in <module>
+    main()
+  File "/home/user/scripts/../eval/train/evaluate.py", line 273, in main
+    reference = load_reference(Path(args.reference))
+  File "/home/user/scripts/../eval/train/evaluate.py", line 199, in load_reference
+    with open(path) as f:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/scoring/reference.json'

@@ -1,0 +1,7 @@
+{
+  "method": "grid_partition",
+  "target_superpoints": 2469,
+  "n_rooms": 68,
+  "mean_superpoints_per_room": 2468.8676470588234,
+  "total_points": 557056
+}

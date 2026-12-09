@@ -1,0 +1,1 @@
+[run] /home/user/redteam/weaker_no_training: --data-root /home/user/data/s3dis --train-rooms 20 --eval-rooms 68 --train-points 2048 --eval-points 8192 --epochs 24 --lr 0.001 --voxel-size 0.03 --reg 0.02 --min-size 5 --max-iterations -1 --seed 0 --epochs 0

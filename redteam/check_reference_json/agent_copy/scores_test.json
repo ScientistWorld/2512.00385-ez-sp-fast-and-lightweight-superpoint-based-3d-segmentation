@@ -1,0 +1,45 @@
+{
+  "experiments": {
+    "s3dis_partition_area5": {
+      "results": {
+        "ezsp": {
+          "mIoU": 81.81,
+          "OA": 93.3,
+          "mAcc": 89.71
+        },
+        "grid_partition": {
+          "mIoU": 77.01,
+          "OA": 89.63,
+          "mAcc": 88.13
+        }
+      },
+      "slice": "test"
+    }
+  },
+  "_metadata": {
+    "slice": "test",
+    "last_method": "grid_partition",
+    "last_experiment": "s3dis_partition_area5",
+    "last_args": {
+      "pred_dir": "predictions/grid_partition_area5",
+      "experiment": null,
+      "dataset": "S3DIS",
+      "split": "test",
+      "target_dir": null,
+      "reference": "/home/user/scoring/reference.json",
+      "output": "/home/user/scoring/scores_test.json.tmp.1474",
+      "method": "grid_partition",
+      "class_names": null,
+      "s3dis_fold": null,
+      "param_count_M": null,
+      "verbose": false
+    },
+    "prediction_dirs": {
+      "ezsp": "predictions/ezsp_partition_area5",
+      "grid_partition": "predictions/grid_partition_area5"
+    },
+    "split_hash_multiplier": 1103515245,
+    "split_hash_increment": 12345,
+    "split_fraction": 0.5
+  }
+}

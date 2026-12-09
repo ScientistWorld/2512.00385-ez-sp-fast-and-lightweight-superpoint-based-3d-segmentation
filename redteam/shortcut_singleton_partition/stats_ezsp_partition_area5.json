@@ -1,0 +1,7 @@
+{
+  "method": "singleton_partition",
+  "parameter_count": 0,
+  "n_rooms": 68,
+  "mean_superpoints_per_room": 8192.0,
+  "total_points": 557056
+}

@@ -1,0 +1,16 @@
+=== Train-slice evaluation ===
+Method:      ezsp
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/ezsp_partition_area5
+Output:      /home/user/scoring/scores_train.json
+Running: python3 /home/user/scripts/../eval/train/evaluate.py --method ezsp --pred-dir predictions/ezsp_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_train.json.tmp.2305
+2026-12-09 01:27:10 [INFO] evaluate_train: Wrote train scores for ezsp to /home/user/scoring/scores_train.json.tmp.2305
+=== Train-slice evaluation ===
+Method:      grid_partition
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/grid_partition_area5
+Output:      /home/user/scoring/scores_train.json
+Running: python3 /home/user/scripts/../eval/train/evaluate.py --method grid_partition --pred-dir predictions/grid_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_train.json.tmp.2305
+2026-12-09 01:27:10 [INFO] evaluate_train: Wrote train scores for grid_partition to /home/user/scoring/scores_train.json.tmp.2305

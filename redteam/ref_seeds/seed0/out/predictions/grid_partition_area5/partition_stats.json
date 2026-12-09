@@ -1,0 +1,484 @@
+{
+  "method": "grid_partition",
+  "target_superpoints": 823,
+  "eval_rooms": [
+    "/home/user/data/s3dis/raw/Area_5/WC_1",
+    "/home/user/data/s3dis/raw/Area_5/WC_2",
+    "/home/user/data/s3dis/raw/Area_5/conferenceRoom_1",
+    "/home/user/data/s3dis/raw/Area_5/conferenceRoom_2",
+    "/home/user/data/s3dis/raw/Area_5/conferenceRoom_3",
+    "/home/user/data/s3dis/raw/Area_5/hallway_1",
+    "/home/user/data/s3dis/raw/Area_5/hallway_10",
+    "/home/user/data/s3dis/raw/Area_5/hallway_11",
+    "/home/user/data/s3dis/raw/Area_5/hallway_12",
+    "/home/user/data/s3dis/raw/Area_5/hallway_13",
+    "/home/user/data/s3dis/raw/Area_5/hallway_14",
+    "/home/user/data/s3dis/raw/Area_5/hallway_15",
+    "/home/user/data/s3dis/raw/Area_5/hallway_2",
+    "/home/user/data/s3dis/raw/Area_5/hallway_3",
+    "/home/user/data/s3dis/raw/Area_5/hallway_4",
+    "/home/user/data/s3dis/raw/Area_5/hallway_5",
+    "/home/user/data/s3dis/raw/Area_5/hallway_6",
+    "/home/user/data/s3dis/raw/Area_5/hallway_7",
+    "/home/user/data/s3dis/raw/Area_5/hallway_8",
+    "/home/user/data/s3dis/raw/Area_5/hallway_9",
+    "/home/user/data/s3dis/raw/Area_5/lobby_1",
+    "/home/user/data/s3dis/raw/Area_5/office_1",
+    "/home/user/data/s3dis/raw/Area_5/office_10",
+    "/home/user/data/s3dis/raw/Area_5/office_11",
+    "/home/user/data/s3dis/raw/Area_5/office_12",
+    "/home/user/data/s3dis/raw/Area_5/office_13",
+    "/home/user/data/s3dis/raw/Area_5/office_14",
+    "/home/user/data/s3dis/raw/Area_5/office_15",
+    "/home/user/data/s3dis/raw/Area_5/office_16",
+    "/home/user/data/s3dis/raw/Area_5/office_17",
+    "/home/user/data/s3dis/raw/Area_5/office_18",
+    "/home/user/data/s3dis/raw/Area_5/office_19",
+    "/home/user/data/s3dis/raw/Area_5/office_2",
+    "/home/user/data/s3dis/raw/Area_5/office_20",
+    "/home/user/data/s3dis/raw/Area_5/office_21",
+    "/home/user/data/s3dis/raw/Area_5/office_22",
+    "/home/user/data/s3dis/raw/Area_5/office_23",
+    "/home/user/data/s3dis/raw/Area_5/office_24",
+    "/home/user/data/s3dis/raw/Area_5/office_25",
+    "/home/user/data/s3dis/raw/Area_5/office_26",
+    "/home/user/data/s3dis/raw/Area_5/office_27",
+    "/home/user/data/s3dis/raw/Area_5/office_28",
+    "/home/user/data/s3dis/raw/Area_5/office_29",
+    "/home/user/data/s3dis/raw/Area_5/office_3",
+    "/home/user/data/s3dis/raw/Area_5/office_30",
+    "/home/user/data/s3dis/raw/Area_5/office_31",
+    "/home/user/data/s3dis/raw/Area_5/office_32",
+    "/home/user/data/s3dis/raw/Area_5/office_33",
+    "/home/user/data/s3dis/raw/Area_5/office_34",
+    "/home/user/data/s3dis/raw/Area_5/office_35",
+    "/home/user/data/s3dis/raw/Area_5/office_36",
+    "/home/user/data/s3dis/raw/Area_5/office_37",
+    "/home/user/data/s3dis/raw/Area_5/office_38",
+    "/home/user/data/s3dis/raw/Area_5/office_39",
+    "/home/user/data/s3dis/raw/Area_5/office_4",
+    "/home/user/data/s3dis/raw/Area_5/office_40",
+    "/home/user/data/s3dis/raw/Area_5/office_41",
+    "/home/user/data/s3dis/raw/Area_5/office_42",
+    "/home/user/data/s3dis/raw/Area_5/office_5",
+    "/home/user/data/s3dis/raw/Area_5/office_6",
+    "/home/user/data/s3dis/raw/Area_5/office_7",
+    "/home/user/data/s3dis/raw/Area_5/office_8",
+    "/home/user/data/s3dis/raw/Area_5/office_9",
+    "/home/user/data/s3dis/raw/Area_5/pantry_1",
+    "/home/user/data/s3dis/raw/Area_5/storage_1",
+    "/home/user/data/s3dis/raw/Area_5/storage_2",
+    "/home/user/data/s3dis/raw/Area_5/storage_3",
+    "/home/user/data/s3dis/raw/Area_5/storage_4"
+  ],
+  "room_stats": [
+    {
+      "room_id": "Area_5_WC_1",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.30544433219358325
+    },
+    {
+      "room_id": "Area_5_WC_2",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.29210187180724456
+    },
+    {
+      "room_id": "Area_5_conferenceRoom_1",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.36254248108062886
+    },
+    {
+      "room_id": "Area_5_conferenceRoom_2",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.5101942401900889
+    },
+    {
+      "room_id": "Area_5_conferenceRoom_3",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.42816325130267074
+    },
+    {
+      "room_id": "Area_5_hallway_1",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.6327727731284686
+    },
+    {
+      "room_id": "Area_5_hallway_10",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.3818944993591866
+    },
+    {
+      "room_id": "Area_5_hallway_11",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.32240624718274913
+    },
+    {
+      "room_id": "Area_5_hallway_12",
+      "points": 8192,
+      "superpoints": 821,
+      "voxel_size": 0.31856353759765615
+    },
+    {
+      "room_id": "Area_5_hallway_13",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.42646666687636753
+    },
+    {
+      "room_id": "Area_5_hallway_14",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.3112684570526471
+    },
+    {
+      "room_id": "Area_5_hallway_15",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.42532418538536876
+    },
+    {
+      "room_id": "Area_5_hallway_2",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.7421124388594761
+    },
+    {
+      "room_id": "Area_5_hallway_3",
+      "points": 8192,
+      "superpoints": 821,
+      "voxel_size": 0.40206250119209286
+    },
+    {
+      "room_id": "Area_5_hallway_4",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.35146185207716185
+    },
+    {
+      "room_id": "Area_5_hallway_5",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.6050096795298159
+    },
+    {
+      "room_id": "Area_5_hallway_6",
+      "points": 8192,
+      "superpoints": 832,
+      "voxel_size": 0.3833095222625415
+    },
+    {
+      "room_id": "Area_5_hallway_7",
+      "points": 8192,
+      "superpoints": 820,
+      "voxel_size": 0.38304931966436556
+    },
+    {
+      "room_id": "Area_5_hallway_8",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.25508492857795495
+    },
+    {
+      "room_id": "Area_5_hallway_9",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3874386553931399
+    },
+    {
+      "room_id": "Area_5_lobby_1",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.36616670489264647
+    },
+    {
+      "room_id": "Area_5_office_1",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3291467967089265
+    },
+    {
+      "room_id": "Area_5_office_10",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3127994214321952
+    },
+    {
+      "room_id": "Area_5_office_11",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.33353923120332174
+    },
+    {
+      "room_id": "Area_5_office_12",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3318422575555741
+    },
+    {
+      "room_id": "Area_5_office_13",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.36130303918581924
+    },
+    {
+      "room_id": "Area_5_office_14",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.38586263969726864
+    },
+    {
+      "room_id": "Area_5_office_15",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.39277265220379914
+    },
+    {
+      "room_id": "Area_5_office_16",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3099677761700004
+    },
+    {
+      "room_id": "Area_5_office_17",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.342225229364587
+    },
+    {
+      "room_id": "Area_5_office_18",
+      "points": 8192,
+      "superpoints": 821,
+      "voxel_size": 0.3821105041503906
+    },
+    {
+      "room_id": "Area_5_office_19",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.4276143860809097
+    },
+    {
+      "room_id": "Area_5_office_2",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.3321648794021457
+    },
+    {
+      "room_id": "Area_5_office_20",
+      "points": 8192,
+      "superpoints": 825,
+      "voxel_size": 0.26145836915145626
+    },
+    {
+      "room_id": "Area_5_office_21",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.4843472050113487
+    },
+    {
+      "room_id": "Area_5_office_22",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.3258202134333551
+    },
+    {
+      "room_id": "Area_5_office_23",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.33212845818512143
+    },
+    {
+      "room_id": "Area_5_office_24",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.4542732283440419
+    },
+    {
+      "room_id": "Area_5_office_25",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.2933332389839124
+    },
+    {
+      "room_id": "Area_5_office_26",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3111588315851986
+    },
+    {
+      "room_id": "Area_5_office_27",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.31219063424319027
+    },
+    {
+      "room_id": "Area_5_office_28",
+      "points": 8192,
+      "superpoints": 825,
+      "voxel_size": 0.3190414959897753
+    },
+    {
+      "room_id": "Area_5_office_29",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.4520335981430835
+    },
+    {
+      "room_id": "Area_5_office_3",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.32314997643977394
+    },
+    {
+      "room_id": "Area_5_office_30",
+      "points": 8192,
+      "superpoints": 819,
+      "voxel_size": 0.24693350905179978
+    },
+    {
+      "room_id": "Area_5_office_31",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.33162427005218337
+    },
+    {
+      "room_id": "Area_5_office_32",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3327119427435099
+    },
+    {
+      "room_id": "Area_5_office_33",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.3358837867339024
+    },
+    {
+      "room_id": "Area_5_office_34",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3414126569228247
+    },
+    {
+      "room_id": "Area_5_office_35",
+      "points": 8192,
+      "superpoints": 826,
+      "voxel_size": 0.3286935876887292
+    },
+    {
+      "room_id": "Area_5_office_36",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.3860625112056732
+    },
+    {
+      "room_id": "Area_5_office_37",
+      "points": 8192,
+      "superpoints": 821,
+      "voxel_size": 0.5472855312435422
+    },
+    {
+      "room_id": "Area_5_office_38",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.5953515192170161
+    },
+    {
+      "room_id": "Area_5_office_39",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.345677035599947
+    },
+    {
+      "room_id": "Area_5_office_4",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.33224723209565843
+    },
+    {
+      "room_id": "Area_5_office_40",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.5627494762844287
+    },
+    {
+      "room_id": "Area_5_office_41",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.40972766113281256
+    },
+    {
+      "room_id": "Area_5_office_42",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.33203868568059985
+    },
+    {
+      "room_id": "Area_5_office_5",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.3071932627018541
+    },
+    {
+      "room_id": "Area_5_office_6",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.32124607862532134
+    },
+    {
+      "room_id": "Area_5_office_7",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.3294702312462031
+    },
+    {
+      "room_id": "Area_5_office_8",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.32996264693327243
+    },
+    {
+      "room_id": "Area_5_office_9",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.31470910692727183
+    },
+    {
+      "room_id": "Area_5_pantry_1",
+      "points": 8192,
+      "superpoints": 826,
+      "voxel_size": 0.29611473257094617
+    },
+    {
+      "room_id": "Area_5_storage_1",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.31733290842268613
+    },
+    {
+      "room_id": "Area_5_storage_2",
+      "points": 8192,
+      "superpoints": 824,
+      "voxel_size": 0.33708089352668325
+    },
+    {
+      "room_id": "Area_5_storage_3",
+      "points": 8192,
+      "superpoints": 823,
+      "voxel_size": 0.16670311482995748
+    },
+    {
+      "room_id": "Area_5_storage_4",
+      "points": 8192,
+      "superpoints": 822,
+      "voxel_size": 0.3162208367940038
+    }
+  ]
+}

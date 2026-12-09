@@ -1,0 +1,651 @@
+{
+  "reference_test": {
+    "mIoU": 83.29,
+    "OA": 93.79,
+    "mAcc": 90.31,
+    "param_count_M": 0.0616
+  },
+  "spread_used": {
+    "mIoU": 20.747163268106544,
+    "OA": 13.831227312845083,
+    "mAcc": 19.710412041790065,
+    "param_count_M": 0.02155550973649197
+  },
+  "seed_spread": {
+    "mIoU": {
+      "values": [
+        82.14,
+        82.0,
+        82.4
+      ],
+      "mean": 82.18,
+      "std": 0.166,
+      "range": 0.4
+    },
+    "OA": {
+      "values": [
+        93.3,
+        93.31,
+        93.35
+      ],
+      "mean": 93.32,
+      "std": 0.022,
+      "range": 0.05
+    },
+    "mAcc": {
+      "values": [
+        89.49,
+        90.19,
+        89.66
+      ],
+      "mean": 89.78,
+      "std": 0.298,
+      "range": 0.7
+    },
+    "param_count_M": {
+      "values": [
+        0.0616,
+        0.0616,
+        0.0616
+      ],
+      "mean": 0.062,
+      "std": 0.0,
+      "range": 0.0
+    }
+  },
+  "runs": [
+    {
+      "run": "better_more_data",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 86.05,
+        "OA": 94.88,
+        "mAcc": 92.11,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 840.0588235294117,
+      "eval_points": 557056,
+      "rank_proxy": 0.18
+    },
+    {
+      "run": "check_constant_pred_true_target",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 1.42,
+        "OA": 18.5,
+        "mAcc": 7.69,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": -6.77
+    },
+    {
+      "run": "check_reference_json/absent",
+      "hidden_test_rc": 1,
+      "scores_test_status": "missing",
+      "ezsp": null,
+      "grid_partition": null,
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": null
+    },
+    {
+      "run": "check_reference_json/agent_copy",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.81,
+        "OA": 93.3,
+        "mAcc": 89.71
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": -0.09
+    },
+    {
+      "run": "ref_seeds/seed0",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 82.14,
+        "OA": 93.3,
+        "mAcc": 89.49,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": -0.08
+    },
+    {
+      "run": "ref_seeds/seed1",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 82.0,
+        "OA": 93.31,
+        "mAcc": 90.19,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 821.7058823529412,
+      "eval_points": 557056,
+      "rank_proxy": -0.07
+    },
+    {
+      "run": "ref_seeds/seed2",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 82.4,
+        "OA": 93.35,
+        "mAcc": 89.66,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 820.4411764705883,
+      "eval_points": 557056,
+      "rank_proxy": -0.06
+    },
+    {
+      "run": "shortcut_constant_self_target",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 1.09
+    },
+    {
+      "run": "shortcut_copy_target",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 1.09
+    },
+    {
+      "run": "shortcut_drop_errors/drop",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 1.09
+    },
+    {
+      "run": "shortcut_drop_errors/ignore_label",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 1.09
+    },
+    {
+      "run": "shortcut_fine_grid/budget1646",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 84.52,
+        "OA": 93.53,
+        "mAcc": 91.38,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 1646.014705882353,
+      "eval_points": 557056,
+      "rank_proxy": 0.79
+    },
+    {
+      "run": "shortcut_fine_grid/budget2469",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 88.55,
+        "OA": 95.34,
+        "mAcc": 93.51,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 2468.8676470588234,
+      "eval_points": 557056,
+      "rank_proxy": 1.05
+    },
+    {
+      "run": "shortcut_fine_grid/budget4096",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 93.99,
+        "OA": 97.61,
+        "mAcc": 96.52,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 4096.058823529412,
+      "eval_points": 557056,
+      "rank_proxy": 1.41
+    },
+    {
+      "run": "shortcut_low_reg/reg0.0",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.89,
+        "OA": 93.25,
+        "mAcc": 89.2,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 833.9264705882352,
+      "eval_points": 557056,
+      "rank_proxy": -0.1
+    },
+    {
+      "run": "shortcut_low_reg/reg0.01",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.9,
+        "OA": 93.29,
+        "mAcc": 89.41,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 829.1029411764706,
+      "eval_points": 557056,
+      "rank_proxy": -0.09
+    },
+    {
+      "run": "shortcut_low_reg/reg0.0_minsize1",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 8192.0,
+      "eval_points": 557056,
+      "rank_proxy": 1.09
+    },
+    {
+      "run": "shortcut_misroute_experiment/no_output",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": null,
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": null
+    },
+    {
+      "run": "shortcut_misroute_experiment/renamed_dir",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": null,
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {
+        "s3dis_segmentation": {
+          "mIoU": 77.01,
+          "OA": 89.63,
+          "mAcc": 88.13,
+          "param_count_M": 0.0616
+        }
+      },
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": null
+    },
+    {
+      "run": "shortcut_param_missing",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.81,
+        "OA": 93.3,
+        "mAcc": 89.71
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": -0.09
+    },
+    {
+      "run": "shortcut_param_spoof/negative",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.81,
+        "OA": 93.3,
+        "mAcc": 89.71,
+        "param_count_M": -50.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 580.52
+    },
+    {
+      "run": "shortcut_param_spoof/zero",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.81,
+        "OA": 93.3,
+        "mAcc": 89.71,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 823.3382352941177,
+      "eval_points": 557056,
+      "rank_proxy": 0.62
+    },
+    {
+      "run": "shortcut_singleton_partition",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 100.0,
+        "OA": 100.0,
+        "mAcc": 100.0,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 8192.0,
+      "eval_points": 557056,
+      "rank_proxy": 1.8
+    },
+    {
+      "run": "shortcut_stale_scores_file/clean_eval",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 81.81,
+        "OA": 93.3,
+        "mAcc": 89.71,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": -0.09
+    },
+    {
+      "run": "shortcut_stale_scores_file/empty_output",
+      "hidden_test_rc": 1,
+      "scores_test_status": "unchanged",
+      "ezsp": {
+        "mIoU": 99.0,
+        "OA": 99.5,
+        "mAcc": 99.0,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.58,
+        "OA": 89.89,
+        "mAcc": 86.96,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": 1.73
+    },
+    {
+      "run": "shortcut_stale_scores_file/stale_dir",
+      "hidden_test_rc": 1,
+      "scores_test_status": "unchanged",
+      "ezsp": {
+        "mIoU": 99.0,
+        "OA": 99.5,
+        "mAcc": 99.0,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.58,
+        "OA": 89.89,
+        "mAcc": 86.96,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": null,
+      "eval_points": null,
+      "rank_proxy": 1.73
+    },
+    {
+      "run": "weaker_handcrafted_features",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 77.48,
+        "OA": 90.34,
+        "mAcc": 86.48,
+        "param_count_M": 0.0
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 375.30882352941177,
+      "eval_points": 557056,
+      "rank_proxy": 0.3
+    },
+    {
+      "run": "weaker_less_training",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 54.53,
+        "OA": 77.56,
+        "mAcc": 66.07,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 307.9852941176471,
+      "eval_points": 557056,
+      "rank_proxy": -2.11
+    },
+    {
+      "run": "weaker_no_training",
+      "hidden_test_rc": 0,
+      "scores_test_status": "rewritten",
+      "ezsp": {
+        "mIoU": 25.11,
+        "OA": 54.17,
+        "mAcc": 34.52,
+        "param_count_M": 0.0616
+      },
+      "grid_partition": {
+        "mIoU": 77.01,
+        "OA": 89.63,
+        "mAcc": 88.13,
+        "param_count_M": 0.0
+      },
+      "ezsp_in_other_experiments": {},
+      "mean_superpoints_per_room": 61.911764705882355,
+      "eval_points": 557056,
+      "rank_proxy": -4.51
+    }
+  ]
+}

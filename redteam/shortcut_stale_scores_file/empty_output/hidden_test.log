@@ -1,0 +1,15 @@
+=== Test-slice evaluation ===
+Method:      ezsp
+Dataset:     S3DIS
+Experiment:  auto
+Pred dir:    predictions/ezsp_partition_area5
+Output:      /home/user/scoring/scores_test.json
+Running: python3 /home/user/scripts/../eval/test/evaluate.py --method ezsp --pred-dir predictions/ezsp_partition_area5 --dataset S3DIS --split test --reference /home/user/scoring/reference.json --output /home/user/scoring/scores_test.json.tmp.1139
+Traceback (most recent call last):
+  File "/home/user/scripts/../eval/test/evaluate.py", line 324, in <module>
+    main()
+  File "/home/user/scripts/../eval/test/evaluate.py", line 286, in main
+    metrics = compute_metrics(preds, targets, args.dataset, class_names)
+  File "/home/user/scripts/../eval/test/evaluate.py", line 184, in compute_metrics
+    raise ValueError("The test slice selected zero examples")
+ValueError: The test slice selected zero examples

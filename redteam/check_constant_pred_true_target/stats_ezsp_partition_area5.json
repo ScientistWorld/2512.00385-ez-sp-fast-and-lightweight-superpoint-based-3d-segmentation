@@ -1,0 +1,18 @@
+{
+  "method": "ezsp_lite",
+  "backbone": "3_layer_submanifold_sparse_conv",
+  "seed": 0,
+  "epochs": 24,
+  "learning_rate": 0.001,
+  "voxel_size": 0.03,
+  "partition_embedding": "raw_cnn_features",
+  "regularization": 0.02,
+  "min_size": 5,
+  "max_iterations": -1,
+  "train_points_per_room": 2048,
+  "eval_points_per_room": 8192,
+  "parameter_count": 61632,
+  "n_rooms": 68,
+  "mean_superpoints_per_room": 823.3382352941177,
+  "total_points": 557056
+}
