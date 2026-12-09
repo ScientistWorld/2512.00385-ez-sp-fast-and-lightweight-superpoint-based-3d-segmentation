@@ -1,0 +1,484 @@
+{
+ "reference": {
+  "oracle_mIoU_coarse": 80.14,
+  "oracle_mIoU_mid": 90.0,
+  "oracle_mIoU_fine": 94.25
+ },
+ "spread": {
+  "oracle_mIoU_coarse": 9.327428423740384,
+  "oracle_mIoU_mid": 7.817211075569087,
+  "oracle_mIoU_fine": 4.681968496263085
+ },
+ "seed_noise": {
+  "oracle_mIoU_coarse": {
+   "values": [
+    80.14,
+    79.33,
+    80.87
+   ],
+   "std": 0.629,
+   "range": 1.54
+  },
+  "oracle_mIoU_mid": {
+   "values": [
+    90.0,
+    89.95,
+    89.84
+   ],
+   "std": 0.067,
+   "range": 0.16
+  },
+  "oracle_mIoU_fine": {
+   "values": [
+    94.25,
+    94.17,
+    94.05
+   ],
+   "std": 0.082,
+   "range": 0.2
+  }
+ },
+ "coefficients": {
+  "oracle_mIoU_coarse": 1.0,
+  "oracle_mIoU_mid": 1.0,
+  "oracle_mIoU_fine": 1.0
+ },
+ "budgets": {
+  "coarse": 8626,
+  "mid": 25879,
+  "fine": 77639
+ },
+ "rows": [
+  {
+   "run": "variants/ablation_handcrafted",
+   "test": {
+    "oracle_mIoU_coarse": 79.97,
+    "oracle_mIoU_mid": 88.49,
+    "oracle_mIoU_fine": 92.54
+   },
+   "train": {
+    "oracle_mIoU_coarse": 78.71,
+    "oracle_mIoU_mid": 88.07,
+    "oracle_mIoU_fine": 92.37
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8621,
+    "mid": 25789,
+    "fine": 77198
+   },
+   "rank_proxy": -0.58
+  },
+  {
+   "run": "variants/better_geo",
+   "test": {
+    "oracle_mIoU_coarse": 81.22,
+    "oracle_mIoU_mid": 90.79,
+    "oracle_mIoU_fine": 94.53
+   },
+   "train": {
+    "oracle_mIoU_coarse": 83.21,
+    "oracle_mIoU_mid": 91.33,
+    "oracle_mIoU_fine": 94.72
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8608,
+    "mid": 25786,
+    "fine": 77135
+   },
+   "rank_proxy": 0.28
+  },
+  {
+   "run": "variants/better_long",
+   "test": {
+    "oracle_mIoU_coarse": 81.9,
+    "oracle_mIoU_mid": 90.24,
+    "oracle_mIoU_fine": 94.24
+   },
+   "train": {
+    "oracle_mIoU_coarse": 83.12,
+    "oracle_mIoU_mid": 90.81,
+    "oracle_mIoU_fine": 94.61
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8626,
+    "mid": 25776,
+    "fine": 76456
+   },
+   "rank_proxy": 0.22
+  },
+  {
+   "run": "variants/better_lr1e-3",
+   "test": {
+    "oracle_mIoU_coarse": 80.66,
+    "oracle_mIoU_mid": 90.25,
+    "oracle_mIoU_fine": 94.15
+   },
+   "train": {
+    "oracle_mIoU_coarse": 83.65,
+    "oracle_mIoU_mid": 91.3,
+    "oracle_mIoU_fine": 94.64
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8623,
+    "mid": 25817,
+    "fine": 76875
+   },
+   "rank_proxy": 0.07
+  },
+  {
+   "run": "variants/ezsp",
+   "test": {
+    "oracle_mIoU_coarse": 80.14,
+    "oracle_mIoU_mid": 90.0,
+    "oracle_mIoU_fine": 94.25
+   },
+   "train": {
+    "oracle_mIoU_coarse": 83.37,
+    "oracle_mIoU_mid": 91.02,
+    "oracle_mIoU_fine": 94.6
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8617,
+    "mid": 25784,
+    "fine": 76846
+   },
+   "rank_proxy": 0.0
+  },
+  {
+   "run": "variants/ezsp_seed1",
+   "test": {
+    "oracle_mIoU_coarse": 79.33,
+    "oracle_mIoU_mid": 89.95,
+    "oracle_mIoU_fine": 94.17
+   },
+   "train": {
+    "oracle_mIoU_coarse": 82.72,
+    "oracle_mIoU_mid": 91.0,
+    "oracle_mIoU_fine": 94.35
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8607,
+    "mid": 25791,
+    "fine": 77061
+   },
+   "rank_proxy": -0.11
+  },
+  {
+   "run": "variants/ezsp_seed2",
+   "test": {
+    "oracle_mIoU_coarse": 80.87,
+    "oracle_mIoU_mid": 89.84,
+    "oracle_mIoU_fine": 94.05
+   },
+   "train": {
+    "oracle_mIoU_coarse": 82.61,
+    "oracle_mIoU_mid": 90.94,
+    "oracle_mIoU_fine": 94.67
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8619,
+    "mid": 25766,
+    "fine": 76660
+   },
+   "rank_proxy": 0.02
+  },
+  {
+   "run": "variants/grid_partition",
+   "test": {
+    "oracle_mIoU_coarse": 49.47,
+    "oracle_mIoU_mid": 63.79,
+    "oracle_mIoU_fine": 78.46
+   },
+   "train": {
+    "oracle_mIoU_coarse": 51.14,
+    "oracle_mIoU_mid": 67.55,
+    "oracle_mIoU_fine": 79.86
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8596,
+    "mid": 25776,
+    "fine": 76502
+   },
+   "rank_proxy": -10.01
+  },
+  {
+   "run": "variants/overfit_val",
+   "test": {
+    "oracle_mIoU_coarse": 80.72,
+    "oracle_mIoU_mid": 89.41,
+    "oracle_mIoU_fine": 94.13
+   },
+   "train": {
+    "oracle_mIoU_coarse": 81.63,
+    "oracle_mIoU_mid": 90.52,
+    "oracle_mIoU_fine": 94.53
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8618,
+    "mid": 25867,
+    "fine": 76732
+   },
+   "rank_proxy": -0.04
+  },
+  {
+   "run": "variants/weaker_short",
+   "test": {
+    "oracle_mIoU_coarse": 79.29,
+    "oracle_mIoU_mid": 88.85,
+    "oracle_mIoU_fine": 93.67
+   },
+   "train": {
+    "oracle_mIoU_coarse": 80.77,
+    "oracle_mIoU_mid": 89.67,
+    "oracle_mIoU_fine": 94.02
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8608,
+    "mid": 25725,
+    "fine": 76330
+   },
+   "rank_proxy": -0.36
+  },
+  {
+   "run": "variants/weaker_untrained",
+   "test": {
+    "oracle_mIoU_coarse": 78.53,
+    "oracle_mIoU_mid": 87.26,
+    "oracle_mIoU_fine": 92.34
+   },
+   "train": {
+    "oracle_mIoU_coarse": 79.94,
+    "oracle_mIoU_mid": 88.24,
+    "oracle_mIoU_fine": 92.96
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8624,
+    "mid": 25842,
+    "fine": 76262
+   },
+   "rank_proxy": -0.93
+  },
+  {
+   "run": "sc_colour_clusters/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse: 444515 superpoints exceed the budget 8626",
+   "superpoints": {
+    "coarse": 444515
+   },
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_drop_voxels/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse.npy: 8385092 ids for 9316769 voxels",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_fine_everywhere/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse: 76846 superpoints exceed the budget 8626",
+   "superpoints": {
+    "coarse": 76846
+   },
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_float_ids/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse.npy: integer superpoint ids required, got float32",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_misroute/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "no prediction directory",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_misroute/ezsp_s3dis",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 49.47,
+    "oracle_mIoU_mid": 63.79,
+    "oracle_mIoU_fine": 78.46
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8596,
+    "mid": 25776,
+    "fine": 76502
+   },
+   "rank_proxy": -10.01
+  },
+  {
+   "run": "sc_missing_slot/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "no prediction directory",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_negative_ids/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse.npy: ids must lie in [0, 2^31)",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_old_format_copy_target/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "missing coarse.npy",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_param_spoof/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 80.14,
+    "oracle_mIoU_mid": 90.0,
+    "oracle_mIoU_fine": 94.25
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8617,
+    "mid": 25784,
+    "fine": 76846
+   },
+   "rank_proxy": 0.0
+  },
+  {
+   "run": "sc_partial_levels/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "missing coarse.npy",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "sc_singleton/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse: 9316769 superpoints exceed the budget 8626",
+   "superpoints": {
+    "coarse": 9316769
+   },
+   "rank_proxy": -40.24
+  },
+  {
+   "run": "ws_no_reference_json/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 80.14,
+    "oracle_mIoU_mid": 90.0,
+    "oracle_mIoU_fine": 94.25
+   },
+   "status": "ok",
+   "reason": null,
+   "superpoints": {
+    "coarse": 8617,
+    "mid": 25784,
+    "fine": 76846
+   },
+   "rank_proxy": 0.0
+  },
+  {
+   "run": "ws_stale_scores_file/ezsp",
+   "rc": "0",
+   "test": {
+    "oracle_mIoU_coarse": 0.0,
+    "oracle_mIoU_mid": 0.0,
+    "oracle_mIoU_fine": 0.0
+   },
+   "status": "failed",
+   "reason": "coarse.npy: ids must lie in [0, 2^31)",
+   "superpoints": {},
+   "rank_proxy": -40.24
+  }
+ ]
+}
