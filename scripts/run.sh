@@ -48,11 +48,39 @@ bash scripts/evaluate_test.sh
 cp scoring/scores_test.json scoring/scores.json
 python3 validate.py --compare || true
 
-if [[ "${RUN_HARDENING_CHECKS:-1}" == "1" ]]; then
+# optional (gym builder): shortcut scenarios + honest variants, see redteam/hardening/
+if [[ "${RUN_HARDENING_CHECKS:-0}" == "1" ]]; then
     bash redteam/hardening/run_checks.sh
     # the stored reference scores come from the reference outputs alone
     bash scripts/evaluate_train.sh
     bash scripts/evaluate_test.sh
     cp scoring/scores_test.json scoring/scores.json
 fi
+# ---- TEMPORARY (final hardening job only; removed afterwards) ----
+H=/home/user/redteam/hardening/runs
+python3 - <<'PY'
+import json
+from pathlib import Path
+import torch
+H = Path("/home/user/redteam/hardening/runs")
+m1 = json.loads(Path("/home/user/data/downloads/s3dis_vox_run1/manifest.json").read_text())["rooms"]
+m2 = json.loads(Path("/home/user/data/downloads/s3dis_vox/manifest.json").read_text())["rooms"]
+same_vox = {k: v["digest"] for k, v in m1.items()} == {k: v["digest"] for k, v in m2.items()}
+w1 = torch.load("/home/user/checkpoints/ezsp/seed0_run1/model.pt", map_location="cpu")
+w2 = torch.load("/home/user/checkpoints/ezsp/seed0/model.pt", map_location="cpu")
+wdiff = max(float((w1[k] - w2[k]).abs().max()) for k in w1)
+s1 = json.loads((H / "reference_run1" / "scores_test.json").read_text())["experiments"]
+s2 = json.loads(Path("/home/user/scoring/scores_test.json").read_text())["experiments"]
+t1 = json.loads((H / "reference_run1" / "scores_train.json").read_text())["experiments"]
+t2 = json.loads(Path("/home/user/scoring/scores_train.json").read_text())["experiments"]
+rep = {"voxelization_identical": same_vox, "max_abs_weight_diff_seed0": wdiff,
+       "test_run1": s1, "test_run2": s2, "train_run1": t1, "train_run2": t2}
+(H / "determinism.json").write_text(json.dumps(rep, indent=1))
+print("[determinism]", json.dumps(rep))
+PY
+rm -rf "$H/headroom"; mkdir -p "$H/headroom/predictions"
+python3 redteam/hardening/headroom.py --out "$H/headroom/predictions"
+python3 eval/test/evaluate.py --predictions-root "$H/headroom/predictions" \
+    --output "$H/headroom/scores_test.json"
+# ---- END TEMPORARY ----
 echo "===== DONE $(date)"
