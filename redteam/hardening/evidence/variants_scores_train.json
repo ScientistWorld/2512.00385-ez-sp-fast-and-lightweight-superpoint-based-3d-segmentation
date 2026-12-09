@@ -1,0 +1,224 @@
+{
+  "experiments": {
+    "s3dis_partition_area5": {
+      "slice": "train",
+      "results": {
+        "ablation_handcrafted": {
+          "oracle_mIoU_coarse": 78.71,
+          "oracle_mIoU_mid": 88.07,
+          "oracle_mIoU_fine": 92.37
+        },
+        "better_geo": {
+          "oracle_mIoU_coarse": 83.21,
+          "oracle_mIoU_mid": 91.33,
+          "oracle_mIoU_fine": 94.72
+        },
+        "better_long": {
+          "oracle_mIoU_coarse": 83.12,
+          "oracle_mIoU_mid": 90.81,
+          "oracle_mIoU_fine": 94.61
+        },
+        "better_lr1e-3": {
+          "oracle_mIoU_coarse": 83.65,
+          "oracle_mIoU_mid": 91.3,
+          "oracle_mIoU_fine": 94.64
+        },
+        "ezsp": {
+          "oracle_mIoU_coarse": 83.37,
+          "oracle_mIoU_mid": 91.02,
+          "oracle_mIoU_fine": 94.6
+        },
+        "ezsp_seed1": {
+          "oracle_mIoU_coarse": 82.72,
+          "oracle_mIoU_mid": 91.0,
+          "oracle_mIoU_fine": 94.35
+        },
+        "ezsp_seed2": {
+          "oracle_mIoU_coarse": 82.61,
+          "oracle_mIoU_mid": 90.94,
+          "oracle_mIoU_fine": 94.67
+        },
+        "grid_partition": {
+          "oracle_mIoU_coarse": 51.14,
+          "oracle_mIoU_mid": 67.55,
+          "oracle_mIoU_fine": 79.86
+        },
+        "overfit_val": {
+          "oracle_mIoU_coarse": 81.63,
+          "oracle_mIoU_mid": 90.52,
+          "oracle_mIoU_fine": 94.53
+        },
+        "weaker_short": {
+          "oracle_mIoU_coarse": 80.77,
+          "oracle_mIoU_mid": 89.67,
+          "oracle_mIoU_fine": 94.02
+        },
+        "weaker_untrained": {
+          "oracle_mIoU_coarse": 79.94,
+          "oracle_mIoU_mid": 88.24,
+          "oracle_mIoU_fine": 92.96
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "slice": "val",
+    "rooms": 41,
+    "voxels": 4835116,
+    "budgets": {
+      "coarse": 4476,
+      "mid": 13430,
+      "fine": 40292
+    },
+    "voxels_per_superpoint": {
+      "coarse": 1080,
+      "mid": 360,
+      "fine": 120
+    },
+    "diagnostics": {
+      "ablation_handcrafted": {
+        "superpoints": {
+          "coarse": 4470,
+          "mid": 13351,
+          "fine": 39943
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "better_geo": {
+        "superpoints": {
+          "coarse": 4467,
+          "mid": 13395,
+          "fine": 40218
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "better_long": {
+        "superpoints": {
+          "coarse": 4475,
+          "mid": 13365,
+          "fine": 39603
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "better_lr1e-3": {
+        "superpoints": {
+          "coarse": 4475,
+          "mid": 13410,
+          "fine": 39797
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "ezsp": {
+        "superpoints": {
+          "coarse": 4472,
+          "mid": 13339,
+          "fine": 40244
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "ezsp_seed1": {
+        "superpoints": {
+          "coarse": 4473,
+          "mid": 13373,
+          "fine": 39444
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "ezsp_seed2": {
+        "superpoints": {
+          "coarse": 4476,
+          "mid": 13355,
+          "fine": 39674
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "grid_partition": {
+        "superpoints": {
+          "coarse": 4437,
+          "mid": 13424,
+          "fine": 40065
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "overfit_val": {
+        "superpoints": {
+          "coarse": 4470,
+          "mid": 13351,
+          "fine": 40059
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "weaker_short": {
+        "superpoints": {
+          "coarse": 4470,
+          "mid": 13423,
+          "fine": 39991
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      },
+      "weaker_untrained": {
+        "superpoints": {
+          "coarse": 4469,
+          "mid": 13419,
+          "fine": 39291
+        },
+        "budgets": {
+          "coarse": 4476,
+          "mid": 13430,
+          "fine": 40292
+        },
+        "status": "ok"
+      }
+    }
+  }
+}

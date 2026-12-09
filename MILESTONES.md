@@ -39,5 +39,11 @@
 - Cleaned method-agnostic briefing and scoring documentation so from-scratch scientist agents see the problem and metrics without implementation details.
 - Confirmed the latest CPU smoke job refreshed train/test slice scores, while the full compact Area 5 result remains backed by completed GPU job `d313f8e5-439`.
 
+### [2026-12-09] - core_claim_plus (hardening, final iteration)
+- Rebuilt the gym around the paper's partition protocol (Fig. 4 / 5a): the full S3DIS Area 5 at the 3 cm grid, with oracle mIoU at three fixed superpoint budgets (1 per 1080, 360 and 120 voxels). An evaluator-owned hidden test recomputes everything from the submitted ids.
+- The reference is now the paper/official config (`method/ezsp/`: 58,112-param sparse CNN on colour, 4500 steps of four 7 m crops, λ = 0.02, hierarchical levels). It scores 80.14 / 90.00 / 94.25 (coarse / mid / fine) against 49.47 / 63.79 / 78.46 for the voxelization baseline. The fine level matches the paper's Fig. 4 value of 93.9.
+- The paper's ablation A (handcrafted features instead of the learned embedding) is lower: 79.97 / 88.49 / 92.54. A variant that also gives the CNN geometric descriptors is higher: 81.22 / 90.79 / 94.53.
+- Seed 0 reruns bit-identically. All red-team shortcuts now score 0 or exactly their honest value. See HARDENING.md.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

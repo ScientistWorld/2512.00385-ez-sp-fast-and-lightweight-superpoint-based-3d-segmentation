@@ -1,3 +1,5 @@
+> **Note (2026-12-09):** this file describes the gym before the final hardening iteration, which used the compact `ezsp_lite` path and 8192 sampled points per room. The current gym is described in HARDENING.md, `briefing/` and `scoring/`.
+
 # Verification Report
 
 ## Initial Assessment

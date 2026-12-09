@@ -93,5 +93,10 @@ hidden "$RUNS/variants"
 python3 eval/train/evaluate.py --predictions-root "$VAR" \
     --output "$RUNS/variants/scores_train.json" > "$RUNS/variants/visible_eval.log" 2>&1
 
+# headroom: label-aware partition inside the same budgets (uses test labels; not a method)
+step headroom python3 "$HD/headroom.py" --out "$RUNS/headroom/predictions"
+python3 eval/test/evaluate.py --predictions-root "$RUNS/headroom/predictions" \
+    --output "$RUNS/headroom/scores_test.json" > "$RUNS/headroom/hidden_test.log" 2>&1
+
 python3 "$HD/summarize.py"
 echo "===== checks done $(date)"

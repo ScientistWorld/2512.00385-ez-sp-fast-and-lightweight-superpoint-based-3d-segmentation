@@ -44,3 +44,5 @@ pure-PyTorch port of the official `torch_graph_components` algorithm. Three
 nested levels (fine, mid, coarse) are built hierarchically; each level's
 minimum superpoint size (the paper's coarseness knob) is the smallest that
 fits the gym's budget. Stage 3 (the SPT classifier) is not reproduced.
+Reference result on Area 5 (seed 0): oracle mIoU 80.14 / 90.00 / 94.25 at
+the coarse / mid / fine budgets (voxelization baseline 49.47 / 63.79 / 78.46).

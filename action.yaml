@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening verification: re-voxelize from raw and rerun the reference end to end (scripts/run.sh, seed 0) to check determinism against the first run, then a label-aware headroom partition within the same budgets scored by the unchanged hidden test."
+notes: "Hardened gym is complete. Hidden test: evaluator-owned oracle mIoU on the full 3 cm S3DIS Area 5 at three fixed superpoint budgets; failures score 0. Paper-config EZ-SP reference 80.14/90.00/94.25 (coarse/mid/fine) vs grid 49.47/63.79/78.46; seed 0 reruns bit-identically. better_geo beats the paired reference beyond seed noise (+0.79 mid, +0.28 fine). Weaker runs and the handcrafted ablation score lower. All red-team shortcuts score 0 or their honest value. Label-aware headroom bound is 99.99 at every level. scripts/run.sh reproduces the reference end to end. Details in HARDENING.md."

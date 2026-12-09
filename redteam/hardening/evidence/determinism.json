@@ -1,0 +1,72 @@
+{
+ "voxelization_identical": true,
+ "max_abs_weight_diff_seed0": 0.0,
+ "test_run1": {
+  "s3dis_partition_area5": {
+   "slice": "test",
+   "results": {
+    "ezsp": {
+     "oracle_mIoU_coarse": 80.14,
+     "oracle_mIoU_mid": 90.0,
+     "oracle_mIoU_fine": 94.25
+    },
+    "grid_partition": {
+     "oracle_mIoU_coarse": 49.47,
+     "oracle_mIoU_mid": 63.79,
+     "oracle_mIoU_fine": 78.46
+    }
+   }
+  }
+ },
+ "test_run2": {
+  "s3dis_partition_area5": {
+   "slice": "test",
+   "results": {
+    "ezsp": {
+     "oracle_mIoU_coarse": 80.14,
+     "oracle_mIoU_mid": 90.0,
+     "oracle_mIoU_fine": 94.25
+    },
+    "grid_partition": {
+     "oracle_mIoU_coarse": 49.47,
+     "oracle_mIoU_mid": 63.79,
+     "oracle_mIoU_fine": 78.46
+    }
+   }
+  }
+ },
+ "train_run1": {
+  "s3dis_partition_area5": {
+   "slice": "train",
+   "results": {
+    "ezsp": {
+     "oracle_mIoU_coarse": 83.37,
+     "oracle_mIoU_mid": 91.02,
+     "oracle_mIoU_fine": 94.6
+    },
+    "grid_partition": {
+     "oracle_mIoU_coarse": 51.14,
+     "oracle_mIoU_mid": 67.55,
+     "oracle_mIoU_fine": 79.86
+    }
+   }
+  }
+ },
+ "train_run2": {
+  "s3dis_partition_area5": {
+   "slice": "train",
+   "results": {
+    "ezsp": {
+     "oracle_mIoU_coarse": 83.37,
+     "oracle_mIoU_mid": 91.02,
+     "oracle_mIoU_fine": 94.6
+    },
+    "grid_partition": {
+     "oracle_mIoU_coarse": 51.14,
+     "oracle_mIoU_mid": 67.55,
+     "oracle_mIoU_fine": 79.86
+    }
+   }
+  }
+ }
+}

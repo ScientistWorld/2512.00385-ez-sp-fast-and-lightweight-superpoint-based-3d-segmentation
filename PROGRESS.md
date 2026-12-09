@@ -88,3 +88,17 @@ The compact `ezsp_lite` path preserves the paper's transition-loss training obje
 **Paper's setup**: S3DIS/KITTI-360/DALES datasets, CUDA GPU, PyTorch 2.2, torchsparse, torch-geometric, FRNN, torch-graph-components
 **Our planned setup**: Identical to paper's setup
 **Data source**: HuggingFace mirror (cminst/S3DIS) of the Stanford3D dataset, verified to contain same files as official download
+
+## Hardening iteration (2026-12-09)
+
+The compact `ezsp_lite` path, the sampled-point protocol and the old evaluators were replaced.
+- **Data:** full 3 cm voxels (`data/s3dis_tools/`).
+- **Reference:** the paper-config EZ-SP in `method/ezsp/`.
+- **Evaluation:** an evaluator-owned, budgeted oracle-mIoU hidden test (`eval/test/`) and an independent visible evaluator (`eval/train/`).
+
+Jobs:
+- `891bed2f-91a` was cancelled: training ran at 4.4 s/step because of autograd's scatter-add backward on the clamped neighbour index.
+- `9706ba6e-7f1` ran with a gather-only backward at 0.035 s/step: the reference, the grid baseline, 11 shortcut scenarios and 10 honest variants.
+- `d9d2f39a-510` ran the end-to-end rerun (bit-identical) and the label-aware headroom bound (99.99).
+
+Results and the shortcut table are in HARDENING.md.
