@@ -1,34 +1,27 @@
 # Evaluation Targets
 
-## Active Target: `s3dis_partition_area5`
+## `s3dis_partition_area5` (weight 1.0)
 
-This target measures region coherence for held-out S3DIS Area 5 point clouds.
-A submission should produce dense point labels from its partition artifacts,
-then the evaluator assigns each region its majority ground-truth class and
-computes point-level `mIoU`.
+Superpoint purity on held-out S3DIS Area 5 (68 rooms, 3 cm voxels) at three
+fixed superpoint budgets: one superpoint per 1080, 360 and 120 voxels on
+average (the paper's Fig. 5a range).
 
-- Benefit metric: oracle majority-label `mIoU` reported in the standard `mIoU`
-  field; higher is better.
-- Constraint metric: `param_count_M`; lower is better and submissions should
-  remain in the lightweight model-size regime.
-- Current reproduced method key: `ezsp`.
-- Current same-scale baseline key: `grid_partition`.
+| metric | direction | coefficient |
+|---|---|---|
+| `oracle_mIoU_coarse` | higher | 1.0 |
+| `oracle_mIoU_mid` | higher | 1.0 |
+| `oracle_mIoU_fine` (primary) | higher | 1.0 |
 
-Run the active target with:
+Constraint (enforced by the evaluator): the number of superpoints, counted
+as 26-connected pieces, must fit each budget; otherwise, or if any level is
+missing or malformed, every metric is 0.
 
-```bash
-bash scripts/evaluate.sh ezsp --dataset S3DIS --experiment s3dis_partition_area5 --pred-dir predictions/ezsp_partition_area5 --param-count-M 0.062
-```
+- Reproduced method slot: `ezsp` (`predictions/ezsp/`).
+- Baseline: `grid_partition` (the paper's Voxelization baseline at the same
+  budgets).
+- Paper reference (Fig. 4, all folds, ~1 superpoint per 115-120 voxels):
+  EZ-SP 93.9, PCP 91.3, VCCS 90.0 oracle mIoU (context, not a target).
 
-The packaged baseline can be regenerated with:
-
-```bash
-bash scripts/baseline.sh grid_partition
-```
-
-## Future Extensions
-
-`scoring/reference.json` keeps additional reported experiments for full
-semantic segmentation, generalization, and ablation context. They should become
-active targets only after prediction artifacts and reusable evaluation coverage
-exist for them.
+The other paper results (semantic segmentation on S3DIS/KITTI-360/DALES,
+ablations) are kept under `_paper_reported_experiments` in
+`scoring/reference.json` and are not scored.

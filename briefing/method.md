@@ -32,3 +32,15 @@ The learned superpoints are processed by a lightweight Superpoint Transformer (S
 - **~76 mIoU on S3DIS** matching point-based SOTA while using 120x fewer parameters
 - **< 2MB VRAM** and real-time inference (>1.3M pts/s)
 - **Generalizes** across indoor (S3DIS), mobile (KITTI-360), and aerial (DALES) domains with the same configuration
+
+## What this gym reproduces (`method/ezsp/`)
+
+Stages 1 and 2 on S3DIS, at the paper's settings: 3 cm voxel grid, 3-layer
+submanifold sparse CNN of width 32 on colour (58,112 parameters, the paper's
+58k), embedding M = 32, 8-NN graph, tau = 1, rho_intra = 0.1, binary focal
+loss (gamma = 1), Adam lr 1e-4 / weight decay 1e-4 for 4500 steps of four
+7 m crops, lambda = 0.02, w = 1, level-1 minimum size 5. The merge is a
+pure-PyTorch port of the official `torch_graph_components` algorithm. Three
+nested levels (fine, mid, coarse) are built hierarchically; each level's
+minimum superpoint size (the paper's coarseness knob) is the smallest that
+fits the gym's budget. Stage 3 (the SPT classifier) is not reproduced.

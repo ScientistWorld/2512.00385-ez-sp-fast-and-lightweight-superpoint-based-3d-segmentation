@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening check job: voxelize S3DIS at 3 cm, build hidden-test assets, train/partition the paper-config EZ-SP reference, grid baseline, budgeted oracle-mIoU evaluation, then shortcut scenarios and honest variants (seeds, better, weaker, handcrafted ablation) through the hidden test."

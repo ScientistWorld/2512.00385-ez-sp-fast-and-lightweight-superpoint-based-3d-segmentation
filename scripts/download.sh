@@ -1,105 +1,75 @@
 #!/bin/bash
-# Download all data and models needed for the EZ-SP paper reproduction.
+# Fetch S3DIS (Stanford3dDataset_v1.2, public HuggingFace mirror) and extract
+# what the method side may see:
+#   - Areas 1, 2, 3, 4, 6: per-object annotation files (point clouds + labels);
+#   - Area 5 (the held-out test fold): the unlabelled room clouds only.
+# The archive is deleted afterwards, so Area 5 labels never sit in the
+# method's data tree (the hidden test carries its own copy in eval/test/).
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Estimated total download size: ~6 GB
-#   - S3DIS: ~5.15 GB (from HuggingFace)
-#
-# Estimated download time: ~30-60 minutes depending on connection speed
-
+# Idempotent: skips everything once the extraction marker exists.
+# Needs only wget and the Python standard library (login node, ~5.2 GB).
+# Afterwards, in a job: python3 -m data.s3dis_tools.prepare  (3 cm voxels)
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="/home/user"
+ROOT=/home/user
+DL="$ROOT/data/downloads/s3dis"
+RAW="$DL/raw"
+ZIP="$DL/Stanford3dDataset_v1.2.zip"
+URL="https://huggingface.co/datasets/cminst/S3DIS/resolve/main/Stanford3dDataset_v1.2.zip"
+MARK="$RAW/.extracted_v2"
 
-echo "=========================================="
-echo "EZ-SP Data Download"
-echo "=========================================="
-
-# --------------------------------------------------------------------------- #
-# S3DIS Dataset (Stanford 3D Indoor Spaces)
-# --------------------------------------------------------------------------- #
-# Paper: Armeni et al., "3D Semantic Parsing of Large-Scale Indoor Spaces", CVPR 2016
-# Website: http://buildingparser.stanford.edu/dataset.html
-# Mirror: HuggingFace (cminst/S3DIS) - Apache 2.0 licensed mirror
-#
-# IMPORTANT: The non-aligned version (Stanford3dDataset_v1.2.zip) is required.
-# The aligned version does NOT contain Area_*_alignmentAngle.txt files.
-
-DOWNLOAD_ROOT="$ROOT/data/downloads"
-S3DIS_DIR="$DOWNLOAD_ROOT/s3dis"
-mkdir -p "$S3DIS_DIR"
-
-S3DIS_ZIP="$S3DIS_DIR/Stanford3dDataset_v1.2.zip"
-
-if [[ -f "$S3DIS_ZIP" ]] && [[ $(stat -c%s "$S3DIS_ZIP" 2>/dev/null || echo 0) -gt 5000000000 ]]; then
-    echo "[OK] S3DIS zip already exists and looks complete: $(du -sh $S3DIS_ZIP)"
-elif [[ -d "$S3DIS_DIR/raw/Area_1" ]]; then
-    echo "[OK] S3DIS already extracted at $S3DIS_DIR/raw/"
-elif [[ -f "$S3DIS_ZIP" ]]; then
-    echo "[PARTIAL] S3DIS zip exists but may be incomplete: $(du -sh $S3DIS_ZIP)"
-    echo "[INFO] Re-downloading..."
-    rm -f "$S3DIS_ZIP"
-    wget --progress=bar:force:noscroll \
-         -O "$S3DIS_ZIP" \
-         "https://huggingface.co/datasets/cminst/S3DIS/resolve/main/Stanford3dDataset_v1.2.zip"
+mkdir -p "$DL"
+if [[ -f "$MARK" ]]; then
+    echo "[OK] S3DIS already extracted at $RAW"
 else
-    echo "[DOWNLOAD] S3DIS from HuggingFace..."
-    wget --progress=bar:force:noscroll \
-         -O "$S3DIS_ZIP" \
-         "https://huggingface.co/datasets/cminst/S3DIS/resolve/main/Stanford3dDataset_v1.2.zip"
-fi
-
-# Verify the zip
-if [[ -f "$S3DIS_ZIP" ]]; then
-    SIZE=$(stat -c%s "$S3DIS_ZIP" 2>/dev/null || echo 0)
-    if [[ $SIZE -lt 5000000000 ]]; then
-        echo "[WARN] S3DIS zip may be incomplete (${SIZE} bytes, expected ~5.15 GB)"
-    else
-        echo "[OK] S3DIS zip verified: $(du -sh $S3DIS_ZIP)"
+    if [[ ! -f "$ZIP" ]] || [[ $(stat -c%s "$ZIP") -lt 5000000000 ]]; then
+        echo "[DOWNLOAD] $URL"
+        wget --progress=dot:giga -O "$ZIP.part" "$URL"
+        mv "$ZIP.part" "$ZIP"
     fi
+    echo "[EXTRACT] training-area annotations + unlabelled Area 5 room clouds"
+    python3 - "$ZIP" "$RAW" <<'PY'
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+zip_path, raw = sys.argv[1], Path(sys.argv[2])
+tmp = raw.with_name("raw.partial")
+shutil.rmtree(tmp, ignore_errors=True)
+prefix = "Stanford3dDataset_v1.2/"
+n = 0
+with zipfile.ZipFile(zip_path) as z:
+    for info in z.infolist():
+        name = info.filename
+        if not name.startswith(prefix) or name.endswith("/"):
+            continue
+        rel = name[len(prefix):]
+        parts = rel.split("/")
+        if len(parts) < 3 or not parts[0].startswith("Area_"):
+            continue
+        area, room = parts[0], parts[1]
+        if area == "Area_5":
+            wanted = len(parts) == 3 and parts[2] == f"{room}.txt"
+        else:
+            wanted = len(parts) == 4 and parts[2] == "Annotations" and parts[3].endswith(".txt")
+        if not wanted:
+            continue
+        dst = tmp / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with z.open(info) as src, open(dst, "wb") as out:
+            shutil.copyfileobj(src, out, 1 << 20)
+        n += 1
+shutil.rmtree(raw, ignore_errors=True)
+tmp.rename(raw)
+print(f"[EXTRACT] {n} files -> {raw}")
+PY
+    touch "$MARK"
+    rm -f "$ZIP"
 fi
 
-# Check if raw data exists
-if [[ -d "$S3DIS_DIR/raw/Area_1" ]]; then
-    echo "[OK] S3DIS raw data found at $S3DIS_DIR/raw/"
-elif [[ -f "$S3DIS_ZIP" ]] && [[ $(stat -c%s "$S3DIS_ZIP") -gt 5000000000 ]]; then
-    echo "[INFO] S3DIS zip found. Will be extracted by superpoint_transformer data module."
-fi
-
-# Keep the method-facing path stable while keeping fetched public data under
-# data/downloads, the only gitignored data subdirectory. If this workspace
-# already has a real data/s3dis directory from an earlier run, leave it in
-# place; fresh clones will get a symlink.
+# stable path used by older scripts
 if [[ -L "$ROOT/data/s3dis" || ! -e "$ROOT/data/s3dis" ]]; then
     ln -sfn downloads/s3dis "$ROOT/data/s3dis"
-else
-    echo "[OK] Existing method-facing S3DIS directory found: $ROOT/data/s3dis"
 fi
-
-echo ""
-echo "=========================================="
-echo "Download Summary"
-echo "=========================================="
-echo ""
-echo "Data directories:"
-echo "  S3DIS download: $S3DIS_DIR"
-echo "  S3DIS method path: $ROOT/data/s3dis"
-
-if [[ -f "$S3DIS_ZIP" ]] && [[ $(stat -c%s "$S3DIS_ZIP" 2>/dev/null || echo 0) -gt 5000000000 ]]; then
-    echo "[OK] S3DIS data ready"
-else
-    echo "[WAIT] S3DIS download in progress or incomplete"
-fi
-
-echo ""
-echo "Next steps:"
-echo "  1. Run container build: container.def will be built by the scheduler"
-echo "  2. Preprocess dataset: python -m src.datamodules.s3dis (inside container)"
-echo "  3. Train models: ./scripts/reproduce.sh"
-echo "  4. Evaluate: ./scripts/evaluate.sh"
+echo "[OK] next (in a job): python3 -m data.s3dis_tools.prepare"

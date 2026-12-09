@@ -1,5 +1,81 @@
 {
   "experiments": {
+    "s3dis_partition_area5": {
+      "description": "S3DIS superpoint-partition purity at a fixed number of superpoints (the paper's Fig. 4/5 protocol: oracle mIoU as a function of the number of superpoints). Held-out S3DIS Area 5 (68 rooms) at the paper's 3 cm voxel grid; three superpoint budgets spanning the paper's Fig. 5a range.",
+      "weight": 1.0,
+      "primary_metric": "oracle_mIoU_fine",
+      "metrics": {
+        "oracle_mIoU_coarse": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Oracle mIoU at the coarse budget. Average number of 3 cm voxels per superpoint allowed: the budget is the number of Area 5 voxels divided by 1080 (integer division). Superpoints are counted as 26-connected pieces of each submitted id. Score = oracle mIoU: each piece takes its majority ground-truth class and the induced voxel labels are scored by mean IoU over the 13 classes. A run with any level missing, malformed or over budget scores 0 on every metric."
+        },
+        "oracle_mIoU_mid": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Oracle mIoU at the mid budget. Average number of 3 cm voxels per superpoint allowed: the budget is the number of Area 5 voxels divided by 360 (integer division). Superpoints are counted as 26-connected pieces of each submitted id. Score = oracle mIoU: each piece takes its majority ground-truth class and the induced voxel labels are scored by mean IoU over the 13 classes. A run with any level missing, malformed or over budget scores 0 on every metric."
+        },
+        "oracle_mIoU_fine": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Oracle mIoU at the fine budget. Average number of 3 cm voxels per superpoint allowed: the budget is the number of Area 5 voxels divided by 120 (integer division). Superpoints are counted as 26-connected pieces of each submitted id. Score = oracle mIoU: each piece takes its majority ground-truth class and the induced voxel labels are scored by mean IoU over the 13 classes. A run with any level missing, malformed or over budget scores 0 on every metric."
+        }
+      },
+      "protocol": {
+        "voxel_size_m": 0.03,
+        "voxels_per_superpoint": {
+          "coarse": 1080,
+          "mid": 360,
+          "fine": 120
+        },
+        "connectivity": "26-neighbourhood on the voxel grid",
+        "test_rooms": 68,
+        "val_rooms": 41
+      },
+      "dataset": {
+        "name": "S3DIS",
+        "split": "area5",
+        "num_classes": 13
+      },
+      "results": {
+        "ezsp": {
+          "type": "proposed",
+          "oracle_mIoU_fine": 93.9
+        },
+        "pcp": {
+          "type": "baseline",
+          "oracle_mIoU_fine": 91.3
+        },
+        "vccs": {
+          "type": "baseline",
+          "oracle_mIoU_fine": 90.0
+        },
+        "grid_partition": {
+          "type": "baseline"
+        }
+      },
+      "_paper_notes": {
+        "fine_values": "Paper Fig. 4 (S3DIS, all folds, 3 cm): EZ-SP 267k superpoints -> oracle mIoU 93.9; PCP 265k -> 91.3; VCCS 282k -> 90.0. S3DIS at 3 cm has ~32M voxels, so these sit at ~1 superpoint per 115-120 voxels, i.e. the 'fine' budget here. Unchanged from the earlier reference.json (stored there as 'mIoU').",
+        "fig5a_approx": "EZ-SP curve read off Fig. 5a (approximate): ~90.7 at 3.5e4 superpoints (~1 per 900 voxels), ~94.2 at 9e4 (~1 per 350), ~97 at 3e5 (~1 per 107). Voxelization: ~81.5 at 1.7e5, ~89.6 at 3e5. Not used as targets.",
+        "scale": "This gym evaluates Area 5 only, with a compact training schedule; the paper's numbers are over all six folds and are context, not targets.",
+        "param_count_M": {
+          "ezsp_partition_cnn_s3dis": 0.058,
+          "ezsp_full_pipeline": 0.39
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "paper": "EZ-SP: Fast and Lightweight Superpoint-Based 3D Segmentation",
+    "arxiv": "2512.00385",
+    "proposed_method": "ezsp",
+    "param_constraint_M": 0.39,
+    "scored_experiments": [
+      "s3dis_partition_area5"
+    ]
+  },
+  "_paper_reported_experiments": {
+    "_note": "Paper results (Tables I and III) for the full semantic-segmentation pipeline, other datasets and ablations. Not reproduced or scored in this gym; kept unchanged for context.",
     "s3dis_segmentation": {
       "description": "S3DIS semantic segmentation \u2014 main result (Table I: 6-fold cross-validation). Primary task. Covers all 11 methods from the paper.",
       "weight": 0.35,
@@ -337,65 +413,6 @@
           "mIoU": 67.8
         }
       }
-    },
-    "s3dis_partition_area5": {
-      "description": "S3DIS oversegmentation quality (Fig. 4/Fig. 5 protocol, compact Area 5 reproduction). Uses oracle majority-label mIoU to test whether learned transition embeddings and contour-prior partitioning produce semantically coherent superpoints.",
-      "weight": 0.1,
-      "primary_metric": "mIoU",
-      "metrics": {
-        "mIoU": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Mean intersection-over-union on semantic labels; the main segmentation or partition-quality benefit metric."
-        },
-        "OA": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Overall point accuracy on the same semantic labels; helps catch methods that improve IoU by sacrificing broad correctness."
-        },
-        "mAcc": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Mean per-class accuracy; rewards balanced semantic quality and catches shortcuts that ignore rare classes."
-        },
-        "param_count_M": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "constraint": 0.09,
-          "description": "Model parameter count in millions; lower is better to preserve the paper's lightweight constraint."
-        }
-      },
-      "dataset": {
-        "name": "S3DIS",
-        "split": "area5",
-        "num_classes": 13
-      },
-      "results": {
-        "vccs": {
-          "type": "baseline",
-          "mIoU": 90.0,
-          "param_count_M": 0.0
-        },
-        "pcp": {
-          "type": "baseline",
-          "mIoU": 91.3,
-          "param_count_M": 0.0
-        },
-        "grid_partition": {
-          "type": "baseline"
-        },
-        "ezsp": {
-          "type": "proposed",
-          "mIoU": 93.9,
-          "param_count_M": 0.058
-        }
-      }
     }
-  },
-  "_metadata": {
-    "paper": "EZ-SP: Fast and Lightweight Superpoint-Based 3D Segmentation",
-    "arxiv": "2512.00385",
-    "proposed_method": "ezsp",
-    "param_constraint_M": 0.39
   }
 }

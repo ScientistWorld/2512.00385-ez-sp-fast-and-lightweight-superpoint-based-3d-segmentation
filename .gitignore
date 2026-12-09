@@ -225,3 +225,8 @@ core.[0-9]*
 
 # Auto-added by swarm
 data/downloads/
+
+# Hidden-test assets (Area 5 voxel keys + labels) are committed on purpose:
+# the hidden test must not depend on anything the method side can modify.
+!eval/test/assets/
+!eval/test/assets/area5_test.npz

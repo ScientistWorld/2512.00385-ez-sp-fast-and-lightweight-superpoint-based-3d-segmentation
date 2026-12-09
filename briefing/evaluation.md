@@ -1,42 +1,52 @@
 # Evaluation
 
-## Primary Metrics
+## Experiment `s3dis_partition_area5`
 
-- `mIoU`: mean Intersection over Union across semantic classes. Higher is
-  better and this is the primary quality metric.
-- `OA`: overall point accuracy. Higher is better.
-- `mAcc`: mean per-class accuracy. Higher is better.
+Superpoint purity on held-out S3DIS Area 5 (68 rooms, 3 cm voxels) at three
+fixed superpoint budgets.
 
-The compact reproduced experiment also reports partition quality as oracle
-majority-label `mIoU`: each region receives its majority ground-truth class and
-the resulting dense labels are scored normally. This isolates whether the
-regions are semantically coherent before any downstream classifier is considered.
+| level | voxels per superpoint (average) | budget |
+|---|---|---|
+| `coarse` | 1080 | `n_voxels // 1080` |
+| `mid` | 360 | `n_voxels // 360` |
+| `fine` | 120 | `n_voxels // 120` |
 
-## Constraint Metrics
+`n_voxels` is the total number of voxels of the split; the budget is shared
+by all rooms of the split.
 
-- `param_count_M`: trainable parameter count in millions. Lower is better.
+### Scored metrics (all higher is better, coefficient 1.0 each)
 
-Wall-clock runtime, throughput, and memory usage are useful diagnostics but are
-not scored here because they vary with hardware and runtime environment. Future
-scoring extensions should prefer machine-independent constraints such as
-parameter count, FLOPs, or samples processed.
+- `oracle_mIoU_coarse`, `oracle_mIoU_mid`, `oracle_mIoU_fine`: for each
+  level, every submitted superpoint is split into its 26-connected pieces;
+  each piece receives the majority ground-truth class of its voxels; the
+  resulting voxel labels are scored with mean intersection-over-union over
+  the 13 classes (voxels without annotation are ignored). This is the upper
+  bound on the accuracy of any classifier that labels whole superpoints.
 
-## Dataset Protocols
+### Failure
 
-- S3DIS Area 5 uses Area 5 as the held-out evaluation split.
-- S3DIS 6-fold evaluation averages over the six official held-out area folds.
-- KITTI-360 and DALES use the splits recorded in `scoring/reference.json`.
+If any level is missing, unreadable, not a 1-D integer array of the right
+length, has ids outside `[0, 2^31)`, or has more pieces than its budget, the
+run fails and **every** metric is 0.
 
-All submissions must produce prediction artifacts first, then run
-`scripts/evaluate.sh` or the train/test slice evaluators. The evaluation code
-reads saved predictions and targets; it must not call a method implementation
-or regenerate predictions internally.
+## Submission format
 
-## Active Reproduced Experiment
+For each split `s` in `val` and `test` and each level `l`:
+`predictions/<method>/<s>/<l>.npy`, a 1-D integer array with one superpoint id
+per voxel, rooms concatenated in the order of `data/splits.json`, voxels in
+each room's stored order (`data/downloads/s3dis_vox/<room>.npz`). Ids need
+only be unique within a room. `data/s3dis_tools/benchmark.py` has loaders,
+the budgets and a piece counter.
 
-The packaged compact gym currently scores `s3dis_partition_area5`. The method
-submission artifact is a prediction directory containing `pred.npy` and
-`target.npy`. The evaluator computes oracle majority-label `mIoU` plus the
-reported `param_count_M` constraint. `scripts/evaluate_train.sh` and
-`scripts/evaluate_test.sh` score deterministic complementary slices of the same
-prediction artifacts for visible and held-out checks.
+## Running
+
+- `bash scripts/evaluate_train.sh` (no arguments): scores every directory
+  under `predictions/` on the 41 `val` rooms and writes
+  `scoring/scores_train.json`.
+- The hidden test scores every directory under `predictions/` on Area 5 the
+  same way and writes `scoring/scores_test.json`. The method slot `ezsp` is
+  always reported: write your method's partitions to `predictions/ezsp/`
+  (it scores 0 if absent).
+
+Nothing a method writes besides the partition arrays is read (no
+self-reported counts, parameters or scores). Wall-clock time is not scored.

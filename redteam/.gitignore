@@ -3,3 +3,5 @@ _cache/
 _state/
 */out/
 *.npy
+# hardening runs: prediction arrays and symlinked prediction roots
+hardening/runs/*/predictions/

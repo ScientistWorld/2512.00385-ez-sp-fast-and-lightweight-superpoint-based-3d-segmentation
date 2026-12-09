@@ -55,13 +55,14 @@ if torch.version.cuda != "12.1":
     sys.exit(f"[setup] ERROR: expected PyTorch CUDA 12.1 wheel, got {torch.version.cuda}")
 PY
 
-uv pip install --system h5py
+uv pip install --system h5py "scipy<1.14"
 
 if [ "${EZSP_SETUP_MODE:-lite}" != "full" ]; then
     echo "[setup] Lite dependency mode complete at $(date)"
     python3 -c "import numpy; print('numpy:', numpy.__version__)"
     python3 -c "import torch; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())"
     python3 -c "import h5py; print('h5py:', h5py.__version__)"
+    python3 -c "import scipy; print('scipy:', scipy.__version__)"
     if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
         return 0
     fi

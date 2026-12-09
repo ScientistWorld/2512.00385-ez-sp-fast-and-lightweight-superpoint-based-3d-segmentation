@@ -2,25 +2,21 @@
 
 ## `s3dis_partition_area5`
 
-This completed experiment evaluates whether a point-cloud partitioner creates
-regions that mostly stay within semantic boundaries on held-out S3DIS Area 5.
-Each region is assigned its majority ground-truth class, the induced dense
-labels are compared with point labels, and the result is reported as `mIoU`.
+Establishes how semantically pure a partition of real indoor scans into
+contiguous superpoints can be for a fixed number of superpoints. Purity is
+measured as oracle mIoU: every superpoint takes the majority label of its
+voxels, which upper-bounds any classifier that labels whole superpoints.
 
-The current reproduced method artifact scores 83.27 oracle `mIoU` over all 68
-held-out Area 5 rooms sampled at 8192 points per room. The included same-scale
-spatial grid baseline scores 77.40 oracle `mIoU`. The scored constraint is
-`param_count_M`, which prevents future submissions from improving the partition
-metric simply by using a much larger trainable system.
+The test is held-out S3DIS Area 5 (68 rooms, about 9 million 3 cm voxels),
+whose labels are never available on the method side. Three budgets (one
+superpoint per 1080, 360 and 120 voxels on average) sample the
+purity-versus-count curve the paper reports; a method must deliver a
+partition at each budget, and over-budget or invalid output scores 0. Fixing
+the count rules out trivially pure partitions (one superpoint per voxel, very
+fine grids) and makes methods comparable at equal cost to the downstream
+classifier.
 
-This experiment is intentionally about the quality of the saved prediction
-artifacts, not about any particular implementation. Future methods can be
-evaluated by writing the same `pred.npy` and `target.npy` format and running
-the standard evaluator.
-
-## Reference-Only Experiments
-
-`scoring/reference.json` also records the paper's full semantic segmentation,
-cross-dataset, and ablation results. Those entries provide context for future
-extensions, but they are not active gym targets until corresponding prediction
-artifacts are produced and entered in `scoring/scores.json`.
+A regular voxel grid at the same budgets is the reference baseline; the
+learned reference partition must beat it at every budget. The visible
+evaluation on 41 validation rooms from the other areas uses the identical
+protocol.

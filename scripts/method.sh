@@ -1,18 +1,10 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
-
+# Train the reproduced EZ-SP partition model and write its partitions of the
+# val and test rooms at the three budgets to predictions/ezsp/.
+# Requires: bash scripts/download.sh, then python3 -m data.s3dis_tools.prepare
+set -euo pipefail
 cd /home/user
-
-FOLD="${1:-5}"
-
-echo "Running EZ-SP reproduction entry point for S3DIS fold ${FOLD}."
-echo "For a quick dependency/training smoke test, submit scripts/run.sh instead."
-
-bash /home/user/scripts/reproduce.sh "$FOLD"
+export PYTHONPATH=/home/user
+SEED="${SEED:-0}"
+python3 -m method.ezsp.train --out "checkpoints/ezsp/seed${SEED}" --seed "$SEED"
+python3 -m method.ezsp.predict --method ezsp --checkpoint "checkpoints/ezsp/seed${SEED}/model.pt"

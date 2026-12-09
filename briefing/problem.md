@@ -2,32 +2,46 @@
 
 ## Task
 
-Assign a semantic class label to every point in a large 3D point cloud. Inputs
-are point coordinates plus available per-point attributes such as color or
-intensity. Outputs are dense per-point class predictions using the benchmark's
-label set.
+Partition large indoor 3D point clouds into **superpoints**: spatially
+contiguous groups of points that should each lie inside a single semantic
+object (floor, wall, chair, table, ...). A downstream classifier then labels
+superpoints instead of points, so the partition caps the accuracy any such
+pipeline can reach.
 
-## Motivation
+The data is S3DIS (Stanford Large-Scale 3D Indoor Spaces): colored point
+clouds of office buildings annotated with 13 classes. Every room is
+subsampled on a regular 3 cm grid; each occupied grid cell (a *voxel*)
+carries its integer grid coordinates, its mean color and, for labelled
+rooms, the majority class of its points.
 
-Large indoor, outdoor mobile-mapping, and aerial point clouds can contain
-millions of points. Practical segmentation systems need strong semantic quality
-while remaining small enough to run on limited hardware and scalable enough for
-large scenes.
+Given only voxel coordinates and colors (no labels), assign every voxel of a
+room a superpoint id.
 
-## Required Properties
+## What is fixed
 
-A valid solution should:
-
-- use only the official training data for the benchmark split being reported;
-- predict labels for all evaluated points, not only a subsample;
-- keep model capacity within the lightweight regime measured by
-  `param_count_M`;
-- preserve the official train/test split and class definitions for each
-  dataset.
+- Rooms are split into 163 `train` rooms and 41 `val` rooms (Areas 1-4 and 6,
+  labelled) and the 68 `test` rooms of Area 5, the standard held-out fold.
+  Area 5 labels are not available on the method side.
+- A superpoint is a set of voxels that is connected through the 26-voxel
+  neighbourhood; a submitted id that covers several disconnected pieces
+  counts as several superpoints.
+- Each partition is made at three **superpoint budgets**. The budget is the
+  total number of superpoints allowed over all rooms of a split, and it is
+  proportional to the number of voxels. The method decides how to distribute
+  superpoints across rooms and regions.
 
 ## Success Criteria
 
-Success is measured primarily by semantic segmentation quality, especially
-mean Intersection over Union (`mIoU`). Because the benchmark targets efficient
-3D segmentation, model size is also a scored constraint: improving accuracy by
-using a substantially larger model is not a valid improvement for this gym.
+At every budget, superpoints should be as semantically pure as possible:
+the more each superpoint stays inside one object, the higher the score
+(see `briefing/evaluation.md`). Partitions that exceed a budget, or that are
+missing or malformed, count as failed.
+
+## Required Properties
+
+- Learned components may use the labels of the `train` and `val` rooms
+  only. No other labelled point-cloud data, and never Area 5 labels.
+- The partition model should stay lightweight: at most 100k trainable
+  parameters for whatever produces the partition (see
+  `scoring/CONSTRAINTS.md`).
+- No ensembling of independently trained models.

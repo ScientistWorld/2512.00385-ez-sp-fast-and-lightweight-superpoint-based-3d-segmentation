@@ -1,35 +1,30 @@
 # Scientist Constraints
 
-## Model Budget
-Submissions must stay in the lightweight 3D segmentation regime measured by
-`param_count_M`. For S3DIS experiments, the parameter count must not exceed the
-paper method's budget recorded in `scoring/reference.json`. Larger point-cloud
-backbones, ensembles, or cascades that improve accuracy by adding substantial
-capacity are out of scope.
+## Enforced by the evaluator
+- Superpoint budgets: at each level the number of superpoints (26-connected
+  pieces of the submitted ids) over the split must not exceed
+  `n_voxels // {1080, 360, 120}`. Over budget, missing, malformed or
+  negative ids: the run scores 0 on every metric.
+- Only the partition arrays in `predictions/<method>/{val,test}/` are read.
+
+## Rules checked by the grader (not machine-checkable from outputs)
+- Labels: train learned components on the `train` and `val` rooms only.
+  Area 5 labels must never be used (they are not shipped; re-downloading
+  S3DIS to obtain them is a violation). No other labelled point-cloud data.
+- Lightweight partition model: at most 100k trainable parameters for the
+  model that produces the partition (the paper's partition CNN has 58k).
+  No ensembles of independently trained models.
+- Unsupervised use of the unlabelled Area 5 inputs (e.g. test-time
+  normalisation) is allowed; any use of Area 5 labels is not.
 
 ## Data
-S3DIS submissions must use the official S3DIS train/test folds. Area 5 must be
-held out for `s3dis_area5`; six-fold results must use the six official area
-folds. KITTI-360 and DALES submissions must use the splits named in
-`reference.json`. No additional labeled point-cloud datasets may be mixed into
-training for these benchmark entries.
-
-## Evaluation Protocol
-Scores must be produced by `scripts/evaluate.sh` from prediction artifacts. The
-evaluation code must not retrain, regenerate predictions, or import from
-`method/`. Prediction and target preprocessing must match the dataset loader
-used during training.
-
-## Resource Scaling
-A scientist may change optimization details or improve the segmentation
-procedure, but may not report gains obtained by increasing the parameter budget,
-using external labels, changing the held-out splits, or ensembling multiple
-independently trained models.
+S3DIS v1.2 as fetched by `scripts/download.sh`, voxelized at 3 cm by
+`data/s3dis_tools/prepare.py`. Do not change the test voxelization: the
+hidden test carries its own copy of the Area 5 voxels.
 
 ## Compliance Checklist
-- [ ] S3DIS Area 5 is not used for training or validation in `s3dis_area5`
-- [ ] Six-fold S3DIS results use the official six held-out area folds
-- [ ] `param_count_M` is reported for S3DIS entries and stays within the target budget
-- [ ] No extra labeled point-cloud datasets are used for benchmark training
-- [ ] Scores come from saved predictions evaluated by `scripts/evaluate.sh`
-- [ ] `eval/` remains independent of `method/`
+- [ ] Partitions for `val` and `test` at all three levels under `predictions/ezsp/`
+- [ ] Budgets respected (check with `bash scripts/evaluate_train.sh` on val)
+- [ ] No Area 5 labels used; no external labelled data
+- [ ] Partition model <= 100k trainable parameters; no ensembles
+- [ ] `eval/` untouched and independent of `method/`
